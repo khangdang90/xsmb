@@ -82,6 +82,6 @@ if (process.argv[2] === 'serve') {
   for (const x of T.lichSu(loto)) { const truoc = loto.slice(0, x.i); assert.deepStrictEqual([x.xs, x.gan], [T.xacSuat(truoc).slice(0, 5).map(y => y.c), T.chonGan(truoc)]); } // cách cộng dồn phải ra như cách tính thẳng
   assert.equal(nd[1][5], 2); // các lần ping và bị chặn ở trên không được cộng số lần mở
   for (const f of [...doc('sw.js').matchAll(/'\.\/([^']+)'/g)]) assert.ok(fs.existsSync(__dirname + '/' + f[1]), f[1]); // thiếu một file thì app không lưu được để xem khi mất mạng
-  assert.equal(/Phiên bản (\d+)/.exec(doc('index.html'))[1], /xsmb-v(\d+)/.exec(doc('sw.js'))[1]); // số bản ở cuối app phải khớp sw.js
+  assert.equal(/>v1\.(\d+)</.exec(doc('index.html'))[1], /xsmb-v(\d+)/.exec(doc('sw.js'))[1]); // số bản ở cuối app phải khớp sw.js
   console.log('TẤT CẢ ĐẠT');
 }

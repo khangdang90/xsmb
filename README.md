@@ -11,7 +11,7 @@ App xem kết quả và thống kê: https://khangdang90.github.io/xsmb/
 |---|---|
 | `index.html` | Giao diện, đăng nhập, lấy dữ liệu |
 | `thongke.js` | Các phép tính: thống kê, xác suất kỳ sau, soi cầu |
-| `sw.js` | Lưu app để xem khi mất mạng. Sửa app xong thì tăng số ở `VERSION`, và sửa dòng `Phiên bản` ở `index.html` cho khớp |
+| `sw.js` | Lưu app để xem khi mất mạng. Sửa app xong thì tăng số ở `VERSION`, và sửa dòng `v1.19` ở cuối `index.html` cho khớp (`xsmb-v20` thì ghi `v1.20`) |
 | `ket_qua.csv` | Kết quả từ 28/12/2025, GitHub tự thêm mỗi tối. Đừng tải bản cũ đè lên |
 | `lich_su.txt` | Kết quả 18/08/2007–27/12/2025. Sửa file này thì đổi tên kho `xsdl-1` trong `index.html` |
 | `du_phong.js`, `.github/workflows/du-phong.yml` | Máy chủ dự phòng, chạy mỗi tối trên GitHub |
