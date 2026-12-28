@@ -40,6 +40,9 @@
   #luoi button[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:0}
   #mau{display:flex;gap:4px} #mau button{width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
   #mau i{width:30px;height:30px;border-radius:50%;border:1px solid var(--fg2)} #mau [aria-pressed=true] i{outline:2px solid var(--fg);outline-offset:3px}
+  #tim{width:100%;margin:8px 0;font-size:18px}
+  #timDS{max-height:380px;overflow-y:auto} #timDS button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
+  #timDS span{color:var(--fg2)} #timDS b{color:var(--cuoi)}
   #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
   #gate .box{max-width:380px;width:100%;text-align:center;display:grid;gap:14px;justify-items:center}
   .khoa #gate{display:flex} .khoa main{display:none} #gateBtn{color-scheme:light} .loi{color:var(--err)}
@@ -67,15 +70,23 @@
     <table id="bang"></table>
   </section>
   <section>
+    <h2>Tìm số</h2>
+    <input id="tim" type="search" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Nhập 2 đến 5 chữ số cuối, ví dụ 68" aria-label="Số cần tìm">
+    <p id="timTT" role="status"></p>
+    <div id="timDS"></div>
+  </section>
+  <section>
     <h2 id="tdBo"></h2>
     <p>Xổ số quay ngẫu nhiên. Bộ số này chỉ để tham khảo, không làm tăng khả năng trúng.</p>
-    <div class="nhan">Về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
-    <div class="nhan">Lâu chưa về nhất</div><div class="bo" id="gan"></div>
+    <div class="nhan">Lô về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
+    <div class="nhan">Lô lâu chưa về nhất (lô gan)</div><div class="bo" id="gan"></div>
     <p id="thuLai"></p>
   </section>
   <section>
-    <h2>Số lần về của từng cặp</h2>
-    <label class="hang"><span>Tính trong</span><select id="khoang"><option value="30">30 kỳ cuối</option><option value="100">100 kỳ cuối</option><option value="0">tất cả các kỳ</option></select></label>
+    <h2>Thống kê lô</h2>
+    <p style="margin-bottom:10px">Lô là 2 số cuối của cả 27 giải.</p>
+    <label class="hang"><span>Tính trong</span><select id="khoang"><option value="30">30 kỳ cuối</option><option value="100">100 kỳ cuối</option><option value="0">tất cả các kỳ</option><optgroup label="Theo tháng" id="thang"></optgroup></select></label>
+    <p id="tomTat" style="margin-top:12px"></p>
     <div id="luoi"></div>
     <p id="chiTiet">Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.</p>
   </section>
@@ -147,7 +158,10 @@ function hien(r, tt) {
   $('nong').innerHTML = o(chonNong(loto)); $('gan').innerHTML = o(chonGan(loto));
   const pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
   $('thuLai').textContent = `Thử lại ${loto.length - 100} kỳ đã qua: nhóm trên về ${pt(thuLai(loto, chonNong))}, nhóm dưới ${pt(thuLai(loto, chonGan))}. Chọn bừa cũng được ${pt(1 - 0.99 ** 27)}.`;
-  veBang(); veLuoi();
+  const dangChon = $('khoang').value;
+  $('thang').innerHTML = [...new Set(rows.map(x => x[0].slice(0, 7)))].reverse().map(t => `<option value="${t}">tháng ${t.slice(5)}/${t.slice(0, 4)}</option>`).join('');
+  $('khoang').value = dangChon; // dữ liệu mới về thì giữ nguyên khoảng đang xem
+  veBang(); veLuoi(); timSo();
 }
 function veBang() {
   const [n, so] = rows[viTri];
@@ -156,9 +170,33 @@ function veBang() {
   $('bang').innerHTML = GIAI.map(([t, sl]) => `<tr><th scope="row">${t}</th><td><div>${
     so.slice(i, i += sl).map(s => `<span>${s.slice(0, -2)}<b>${s.slice(-2)}</b></span>`).join('')}</div></td></tr>`).join('');
 }
+const TEN = GIAI.flatMap(([t, sl]) => Array(sl).fill(t)); // tên giải của từng số trong 27 số
+function timSo() { // mọi giải có các chữ số cuối trùng với số cần tìm, kỳ mới nhất trước
+  const q = $('tim').value.replace(/\D/g, '');
+  if (q !== $('tim').value) $('tim').value = q;
+  $('timDS').innerHTML = '';
+  if (q.length < 2) { $('timTT').textContent = q ? 'Nhập ít nhất 2 chữ số.' : ''; return; }
+  const kq = rows.map(([n, so], i) => ({ n, i, v: so.map((s, j) => [TEN[j], s]).filter(x => x[1].endsWith(q)) })).filter(x => x.v.length).reverse();
+  const lan = kq.reduce((t, x) => t + x.v.length, 0);
+  $('timTT').textContent = `Số ${q} ` + (lan ? `đã về ${lan} lần, trong ${kq.length} ngày` : 'chưa về lần nào') + ` (từ ${ngayVN(rows[0][0])} đến ${ngayVN(rows[rows.length - 1][0])}).`;
+  $('timDS').innerHTML = kq.map(x => `<button data-i="${x.i}">${ngayVN(x.n)}<span>${
+    x.v.map(([t, s]) => `${t} ${s.slice(0, s.length - q.length)}<b>${q}</b>`).join(', ')}</span></button>`).join('');
+}
+$('tim').oninput = timSo;
+$('timDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
+  const b = e.target.closest('button'); if (!b) return;
+  viTri = +b.dataset.i; veBang(); $('bang').closest('section').scrollIntoView({ behavior: 'smooth' });
+};
 const rgb = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim().slice(1).match(/../g).map(x => parseInt(x, 16));
+function kyDaChon() { // các kỳ trong khoảng đang chọn: số kỳ cuối, hoặc một tháng dạng 2026-12
+  const k = $('khoang').value;
+  return k.includes('-') ? loto.filter((_, i) => rows[i][0].startsWith(k)) : loto.slice(-k);
+}
 function veLuoi() {
-  const d = demCap(loto.slice(-$('khoang').value)), v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
+  const ky = kyDaChon(), d = demCap(ky), v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
+  const xep = Object.keys(d).sort((a, b) => d[b] - d[a] || a - b), ghep = ds => ds.map(c => `${c} (${d[c]} lần)`).join(', ');
+  $('tomTat').textContent = `${ky.length} kỳ. Về nhiều nhất: ${ghep(xep.slice(0, 5))}. Về ít nhất: ${ghep(xep.slice(-5).reverse())}.`;
+  $('chiTiet').textContent = 'Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.';
   $('luoi').innerHTML = Object.keys(d).sort().map(c => {
     const t = (d[c] - lo) / (hi - lo || 1), nen = it.map((x, i) => Math.round(x + (nhieu[i] - x) * t));
     const [r, g, b] = nen.map(x => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
@@ -185,7 +223,7 @@ $('luoi').onclick = e => {
   const c = e.target.dataset.c; if (!c) return;
   document.querySelectorAll('#luoi button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
   const g = soKyChuaVe(loto, c);
-  $('chiTiet').textContent = `Cặp ${c}: về ${demCap(loto.slice(-$('khoang').value))[c]} lần trong khoảng đã chọn, ` + (g ? `${g} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
+  $('chiTiet').textContent = `Lô ${c}: về ${demCap(kyDaChon())[c]} lần trong khoảng đã chọn, ` + (g ? `${g} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
 };
 $('gateRetry').onclick = () => khoa();
 doiMau(doc('xs_mau') || 'xanh');

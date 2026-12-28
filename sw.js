@@ -1,5 +1,5 @@
 // Có mạng thì lấy bản mới, mất mạng hoặc mạng chậm quá 3 giây thì dùng bản đã lưu. Sửa app thì tăng số ở VERSION.
-const VERSION = 'xsmb-v2';
+const VERSION = 'xsmb-v3';
 const FILES = ['./', './index.html', './thongke.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
