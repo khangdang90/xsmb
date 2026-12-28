@@ -50,9 +50,10 @@
   #lsDS div{display:flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg2);font-variant-numeric:tabular-nums} #lsDS small{width:76px;font-size:14px} #lsDS b{width:44px;text-align:right;color:var(--fg)}
   #lsDS span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .ve{background:var(--a);color:var(--a-chu);font-weight:700} #lsDS .gan .ve{background:var(--b);color:var(--b-chu)}
   #ndDS{margin-top:8px} #ndDS div{border-top:1px solid var(--border);padding:10px 0;overflow-wrap:anywhere} #ndDS p{font-size:14px} #ndDS .on::before{content:'● '} #ndDS span{float:right;margin-left:12px;font-size:14px;color:var(--fg2)} #ndDS .on{color:var(--fg);font-weight:600}
+  #trangCT,.ct main{display:none} .ct #trangCT{display:grid} #trangCT p+p{margin-top:8px}
   #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
   #gate .box{max-width:380px;width:100%;text-align:center;display:grid;gap:14px;justify-items:center}
-  .khoa #gate{display:flex} .khoa main{display:none} #gateBtn{color-scheme:light} .loi{color:var(--err)}
+  .khoa #gate{display:flex} .khoa main,.khoa #trangCT{display:none} #gateBtn{color-scheme:light} .loi{color:var(--err)}
 </style>
 </head>
 <body class="khoa">
@@ -84,11 +85,9 @@
   </section>
   <section>
     <h2 id="tdBo"></h2>
-    <p>Xổ số quay ngẫu nhiên. Bộ số này chỉ để tham khảo, không làm tăng khả năng trúng.</p>
     <div class="nhan">Lô về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
     <div class="nhan">Lô lâu chưa về nhất (lô khan)</div><div class="bo" id="gan"></div>
-    <div class="nhan" id="tdTyLe"></div><div class="bo" id="tyLe"></div>
-    <p id="thuLai"></p>
+    <div class="nhan">Lô có tỷ lệ về cao nhất</div><div class="bo" id="tyLe"></div>
   </section>
   <section>
     <h2>Xác suất kỳ sau</h2>
@@ -99,27 +98,53 @@
   </section>
   <section>
     <h2>Lịch sử bộ số</h2>
-    <p>5 lô tỷ lệ cao và 5 lô khan của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. Số tô màu là đã về.</p>
-    <p id="lsTT" style="margin-top:8px"></p>
     <div id="lsDS"></div>
   </section>
   <section>
     <h2>Thống kê lô</h2>
-    <p style="margin-bottom:10px">Lô là 2 số cuối của cả 27 giải.</p>
     <label class="hang"><span>Tính trong</span><select id="khoang"><option value="30">30 kỳ cuối</option><option value="100">100 kỳ cuối</option><option value="0">tất cả các kỳ</option><optgroup label="Theo tháng" id="thang"></optgroup></select></label>
     <p id="tomTat" style="margin-top:12px"></p>
     <div id="luoi"></div>
-    <p id="chiTiet">Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.</p>
+    <p id="chiTiet" role="status"></p>
     <div class="nhan">Theo đầu và đuôi</div>
-    <p id="ddTT"></p>
     <div id="dauDuoi"></div>
     <p id="ddCT" role="status"></p>
   </section>
   <section id="nguoiDung" hidden>
     <h2>Người dùng</h2>
-    <p>Chỉ tài khoản chủ app thấy mục này.</p>
-    <p id="ndTT" style="margin-top:8px"></p>
+    <button id="moCT" style="margin:4px 0 8px">Xem chú thích</button>
+    <p id="ndTT"></p>
     <div id="ndDS"></div>
+  </section>
+</main>
+<main id="trangCT">
+  <header><h1>Chú thích</h1><button id="dongCT">‹ Quay lại</button></header>
+  <section>
+    <h2>Bộ số tham khảo</h2>
+    <p>Xổ số quay ngẫu nhiên. Bộ số này chỉ để tham khảo, không làm tăng khả năng trúng.</p>
+    <p id="ctTyLe"></p>
+    <p id="thuLai"></p>
+  </section>
+  <section>
+    <h2>Xác suất kỳ sau</h2>
+    <p>Hàm tính từ tỷ lệ về lâu dài, 30 kỳ gần nhất và số kỳ chưa về của từng lô. Chọn bừa một lô là 23,8%.</p>
+    <p>Chấm thử trên 2.034 kỳ hàm chưa từng thấy: 5 lô xếp đầu về 23,8%, đúng bằng chọn bừa.</p>
+    <p>Nhập một lô thì hiện số của hàm. Nhập từ hai lô thì tính theo lý thuyết, coi mọi lô ngang nhau.</p>
+  </section>
+  <section>
+    <h2>Lịch sử bộ số</h2>
+    <p>5 lô tỷ lệ cao và 5 lô khan của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. Số tô màu là đã về. Bấm vào một ngày để xem đủ kết quả.</p>
+    <p id="lsTT"></p>
+  </section>
+  <section>
+    <h2>Thống kê lô</h2>
+    <p>Lô là 2 số cuối của cả 27 giải. Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.</p>
+    <p id="ddTT"></p>
+    <p>Bấm vào một đầu hoặc đuôi để xem từng lô.</p>
+  </section>
+  <section>
+    <h2>Người dùng</h2>
+    <p>Chỉ tài khoản chủ app thấy danh sách người dùng và trang này.</p>
   </section>
 </main>
 <script src="thongke.js"></script>
@@ -231,7 +256,7 @@ function hien(r, tt) {
   const o = ds => ds.map(c => `<span>${c}</span>`).join('');
   $('nong').innerHTML = o(chonNong(loto)); $('gan').innerHTML = o(chonGan(loto));
   const pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
-  $('tdTyLe').textContent = `Lô có tỷ lệ về cao nhất (% số kỳ có về, trong ${soVN(loto.length)} kỳ)`;
+  $('ctTyLe').textContent = `Tỷ lệ về cao nhất: % số kỳ lô đó có về, tính trong ${soVN(loto.length)} kỳ.`;
   $('tyLe').innerHTML = chonTyLe(loto).map(c => `<span>${c}<small>${pt(demKy(loto)[c] / loto.length)}</small></span>`).join('');
   const dangChon = $('khoang').value;
   $('thang').innerHTML = [...new Set(rows.map(x => x[0].slice(0, 7)))].reverse().map(t => `<option value="${t}">tháng ${t.slice(5)}/${t.slice(0, 4)}</option>`).join('');
@@ -280,7 +305,7 @@ function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết qu�
     return n < moi ? '' : `<button data-i="${x.i}">${ngayVN(rows[x.i][0])}${dong}</button>`;
   });
   const tb = x => x.toFixed(2).replace('.', ',') + '/5', pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
-  $('lsTT').textContent = `Trong ${soVN(ds.length)} kỳ, trung bình mỗi kỳ: tỷ lệ cao về ${tb(tong.tyLe / ds.length)}, lô khan về ${tb(tong.gan / ds.length)}. Chọn bừa 5 số cũng về khoảng ${tb(5 * p)}. Dưới đây là 365 kỳ gần nhất.`;
+  $('lsTT').textContent = `Trong ${soVN(ds.length)} kỳ, trung bình mỗi kỳ: tỷ lệ cao về ${tb(tong.tyLe / ds.length)}, lô khan về ${tb(tong.gan / ds.length)}. Chọn bừa 5 số cũng về khoảng ${tb(5 * p)}. Danh sách chỉ hiện 365 kỳ gần nhất.`;
   $('thuLai').textContent = `Thử lại ${soVN(ds.length)} kỳ đã qua: tỷ lệ cao về ${pt(tong.tyLe / ds.length / 5)}, lô khan ${pt(tong.gan / ds.length / 5)}. Chọn bừa cũng được ${pt(p)}.`;
   $('lsDS').innerHTML = ds.reverse().join('');
 }
@@ -298,7 +323,7 @@ function veLuoi() {
   const ky = kyDaChon(), d = demCap(ky), v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
   const xep = Object.keys(d).sort((a, b) => d[b] - d[a] || a - b), ghep = ds => ds.map(c => `${c} (${d[c]} lần)`).join(', ');
   $('tomTat').textContent = `${soVN(ky.length)} kỳ. Về nhiều nhất: ${ghep(xep.slice(0, 5))}. Về ít nhất: ${ghep(xep.slice(-5).reverse())}.`;
-  $('chiTiet').textContent = 'Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.';
+  $('chiTiet').textContent = '';
   $('luoi').innerHTML = Object.keys(d).sort().map(c => {
     const t = (d[c] - lo) / (hi - lo || 1), nen = it.map((x, i) => Math.round(x + (nhieu[i] - x) * t));
     const [r, g, b] = nen.map(x => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
@@ -313,11 +338,11 @@ function veDauDuoi() { // đầu = chữ số hàng chục, đuôi = chữ số 
   $('ddTT').textContent = `Số 68 có đầu 6, đuôi 8. Trong ${soVN(ky.length)} kỳ, mỗi đầu hoặc đuôi về trung bình ${soVN(ky.length * 27 / 10)} lần.`;
   $('dauDuoi').innerHTML = cot.map((ds, v) => `<div>${ds.map((n, x) =>
     `<button data-v="${v}" data-x="${x}" aria-pressed="false"><b>${['Đầu', 'Đuôi'][v]} ${x}</b><span>${n} lần</span><i style="width:${n / max * 100}%"></i></button>`).join('')}</div>`).join('');
-  $('ddCT').textContent = 'Bấm vào một đầu hoặc đuôi để xem từng lô.';
+  $('ddCT').textContent = '';
 }
 function veNguoiDung(ds) { // máy chủ chỉ gửi danh sách này cho chủ app
   $('nguoiDung').hidden = !ds;
-  if (!ds) return;
+  if (!ds) return document.body.classList.remove('ct');
   const on = u => u.giay < 180 && !u.chan; // báo 2 phút một lần, quá 3 phút không báo là đã thoát
   const luc = g => g < 3600 ? `${Math.max(1, Math.round(g / 60))} phút trước` : g < 86400 ? `${Math.round(g / 3600)} giờ trước` : `${Math.round(g / 86400)} ngày trước`;
   $('ndTT').textContent = `${ds.filter(on).length} đang online, tổng ${ds.length} người.`;
@@ -357,6 +382,8 @@ $('luoi').onclick = e => {
   const g = soKyChuaVe(loto, c);
   $('chiTiet').textContent = `Lô ${c}: về ${demCap(kyDaChon())[c]} lần trong khoảng đã chọn, ` + (g ? `${g} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
 };
+$('moCT').onclick = () => { document.body.classList.add('ct'); scrollTo(0, 0); };
+$('dongCT').onclick = () => { document.body.classList.remove('ct'); $('nguoiDung').scrollIntoView(); };
 $('gateRetry').onclick = () => khoa();
 doiMau(doc('xs_mau') || 'xanh');
 moApp();
