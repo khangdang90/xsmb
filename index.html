@@ -47,8 +47,8 @@
   #dbDS{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;text-align:center} #dbDS i{font-style:normal;font-size:13px;color:var(--fg2)}
   #dbDS button,#dbDS u{min-height:50px;padding:3px 0;border:0;border-radius:6px;background:var(--muted);font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums;text-decoration:none} #dbDS u{opacity:.45}
   #dbDS small{display:block;font-size:12px;color:var(--fg2)} #dbDS b{color:var(--cuoi)} @media(max-width:380px){#dbDS button{font-size:11.5px}}
-  #dauDuoi{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:4px 0 12px} #dauDuoi button{display:grid;grid-template-columns:auto 1fr;gap:0 8px;width:100%;min-height:44px;padding:5px 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;text-align:left}
-  #dauDuoi span{text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums} #dauDuoi i{grid-column:1/3;height:6px;border-radius:0 4px 4px 0;background:var(--o)} #dauDuoi [aria-pressed=true]{background:var(--muted)}
+  .dd{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:4px 0 12px} .dd button,.dd p{color:var(--fg);font-size:16px;align-content:center;display:grid;grid-template-columns:auto 1fr;gap:0 8px;width:100%;min-height:44px;padding:5px 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;text-align:left}
+  .dd span{text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums} .dd i{grid-column:1/3;height:6px;border-radius:0 4px 4px 0;background:var(--o)} .dd [aria-pressed=true]{background:var(--muted)}
   #lsDS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
   #lsDS div{display:flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg2);font-variant-numeric:tabular-nums} #lsDS small{width:76px;font-size:14px} #lsDS b{width:44px;text-align:right;color:var(--fg)}
   #lsDS span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .ve{background:var(--a);color:var(--a-chu);font-weight:700} #lsDS .gan .ve{background:var(--b);color:var(--b-chu)}
@@ -84,6 +84,8 @@
     <h2>Giải đặc biệt theo ngày</h2>
     <div class="hang" style="margin-top:8px"><button id="dbTruoc" aria-label="Tháng trước">‹</button><select id="dbThang" aria-label="Chọn tháng" style="flex:1;min-width:0;text-align:center"></select><button id="dbSau" aria-label="Tháng sau">›</button></div>
     <div id="dbDS"></div>
+    <div class="nhan" id="dbTT"></div>
+    <div id="dbDD" class="dd"></div>
   </section>
   <section>
     <h2>Tìm số</h2>
@@ -115,7 +117,7 @@
     <div id="luoi"></div>
     <p id="chiTiet" role="status"></p>
     <div class="nhan">Theo đầu và đuôi</div>
-    <div id="dauDuoi"></div>
+    <div id="dauDuoi" class="dd"></div>
     <p id="ddCT" role="status"></p>
   </section>
   <section id="nguoiDung" hidden>
@@ -292,6 +294,11 @@ function veDacBiet() { // giải đặc biệt xếp theo lịch tháng, tuần 
       const x = co.get(d + 1);
       return x ? `<button data-i="${x[0]}"><small>${d + 1}</small>${x[1].slice(0, -2)}<b>${x[1].slice(-2)}</b></button>` : `<u><small>${d + 1}</small></u>`;
     }).join('');
+  const cuoi = [...co.values()].map(x => x[1].slice(-2)); // đầu, đuôi của 2 số cuối giải đặc biệt trong tháng
+  const cot = [0, 1].map(v => CAP.slice(0, 10).map(x => cuoi.filter(c => c[v] === x[1]).length)), max = Math.max(...cot.flat());
+  $('dbTT').textContent = `Đầu và đuôi 2 số cuối, ${cuoi.length} kỳ trong tháng ${t.slice(5)}/${t.slice(0, 4)}`;
+  $('dbDD').innerHTML = cot.map((ds, v) => `<div>${ds.map((n, x) =>
+    `<p><b>${['Đầu', 'Đuôi'][v]} ${x}</b><span>${n} lần</span><i style="width:${n / max * 100}%"></i></p>`).join('')}</div>`).join('');
 }
 const TEN = GIAI.flatMap(([t, sl]) => Array(sl).fill(t)); // tên giải của từng số trong 27 số
 function timSo() { // mọi giải có các chữ số cuối trùng với số cần tìm, kỳ mới nhất trước
