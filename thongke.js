@@ -28,8 +28,8 @@ function thuLai(loto, cach) { // tỷ lệ về nếu chọn theo cách này ở
   for (let i = 100; i < loto.length; i++) for (const c of cach(loto.slice(0, i))) if (loto[i].includes(c)) trung++;
   return trung / ((loto.length - 100) * 5);
 }
-function lichSu(loto) { // 5 lô tỷ lệ cao và 5 lô khan ở mọi kỳ từ kỳ 101, chỉ dùng dữ liệu trước đó; cộng dồn để chạy nhanh với hàng nghìn kỳ
-  const dem = Array(100).fill(0), cuoi = Array(100).fill(-1), ra = []; // dem: số kỳ có về; cuoi: kỳ về gần nhất
+function lichSu(loto) { // 5 lô có xác suất cao nhất và 5 lô khan ở mọi kỳ từ kỳ 101, chỉ dùng dữ liệu trước đó; cộng dồn để chạy nhanh với hàng nghìn kỳ
+  const dem = Array(100).fill(0), dem30 = Array(100).fill(0), cuoi = Array(100).fill(-1), ra = []; // dem, dem30: số kỳ có về từ đầu và trong 30 kỳ cuối; cuoi: kỳ về gần nhất
   const top5 = hon => { // hon(x, y): lô x đứng trước lô y; bằng nhau thì số nhỏ đứng trước
     const bo = [];
     for (let c = 0; c < 100; c++) {
@@ -40,20 +40,25 @@ function lichSu(loto) { // 5 lô tỷ lệ cao và 5 lô khan ở mọi kỳ t�
     return bo.map(c => CAP[c]);
   };
   loto.forEach((ky, i) => {
-    if (i >= 100) ra.push({ i, tyLe: top5((x, y) => dem[x] > dem[y]), gan: top5((x, y) => cuoi[x] < cuoi[y]) });
-    new Set(ky).forEach(c => { dem[+c]++; cuoi[+c] = i; });
+    if (i >= 100) {
+      const p = dem.map((d, c) => tinhP(d, i, dem30[c], i - 1 - cuoi[c]));
+      ra.push({ i, xs: top5((x, y) => p[x] > p[y]), gan: top5((x, y) => cuoi[x] < cuoi[y]) });
+    }
+    new Set(ky).forEach(c => { dem[+c]++; dem30[+c]++; cuoi[+c] = i; });
+    if (i >= 30) new Set(loto[i - 30]).forEach(c => dem30[+c]--);
   });
   return ra;
 }
 const P1 = 1 - 0.99 ** 27; // xác suất một lô bất kỳ có về trong 1 kỳ, khoảng 23,8%
 // Xác suất từng lô về ở kỳ sau, cao trước. Hồi quy logistic, hệ số học từ 4.745 kỳ (03/2008–05/2021).
 // Chấm trên 2.034 kỳ sau đó: 5 lô xếp đầu về 23,8%, bằng chọn bừa. Cả 3 hệ số đều không khác 0 có ý nghĩa thống kê.
+function tinhP(dai, n, gan, khan) { // số kỳ có về trong n kỳ, trong 30 kỳ cuối, số kỳ chưa về
+  const z = (k, m) => (k / m - P1) * Math.sqrt(m / P1 / (1 - P1));
+  return 1 / (1 + Math.exp(1.1613 - 0.0027 * z(dai, n) - 0.0054 * z(gan, 30) + 0.0012 * (Math.min(khan, 40) / 4.2 - 0.75)));
+}
 function xacSuat(loto) {
-  const n = loto.length, dai = demKy(loto), gan = demKy(loto.slice(-30)), z = (k, m) => (k / m - P1) * Math.sqrt(m / P1 / (1 - P1));
-  return CAP.map(c => {
-    const x = -1.1613 + 0.0027 * z(dai[c], n) + 0.0054 * z(gan[c], 30) - 0.0012 * (Math.min(soKyChuaVe(loto, c), 40) / 4.2 - 0.75);
-    return { c, p: 1 / (1 + Math.exp(-x)) };
-  }).sort((a, b) => b.p - a.p || a.c - b.c);
+  const dai = demKy(loto), gan = demKy(loto.slice(-30));
+  return CAP.map(c => ({ c, p: tinhP(dai[c], loto.length, gan[c], soKyChuaVe(loto, c)) })).sort((a, b) => b.p - a.p || a.c - b.c);
 }
 function xacSuatBo(k) { // k lô khác nhau: có ít nhất một lô về, và cả k lô cùng về trong 1 kỳ
   let ca = 0, toHop = 1;

@@ -34,7 +34,7 @@
   tr:first-child div{font-size:30px;font-weight:700;line-height:1.2}
   .bo{display:flex;gap:8px;margin:6px 0 14px} .bo span{flex:1;text-align:center;font-size:22px;font-weight:700;padding:8px 0;border-radius:12px;background:var(--a);color:var(--a-chu)}
   #gan span{background:var(--b);color:var(--b-chu)}
-  #tyLe span,#xsTop span{background:var(--muted);color:var(--fg)} .bo small{display:block;font-size:13px;font-weight:500;color:var(--fg2)}
+  #tyLe span,#xsTop span{background:var(--muted);color:var(--fg)} .bo small{display:block;font-size:13px;font-weight:500} #tyLe small,#xsTop small{color:var(--fg2)}
   .nhan{font-size:15px;font-weight:600;margin-top:12px}
   #luoi{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin:12px 0}
   #luoi button{min-height:44px;padding:0;border:0;border-radius:4px;font-size:15px;font-weight:600}
@@ -86,18 +86,18 @@
   <section>
     <h2 id="tdBo"></h2>
     <div class="nhan">Lô về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
-    <div class="nhan">Lô lâu chưa về nhất (lô khan)</div><div class="bo" id="gan"></div>
-    <div class="nhan">Lô có tỷ lệ về cao nhất</div><div class="bo" id="tyLe"></div>
+    <div class="nhan">Lô lâu chưa về nhất (lô khan), số kỳ chưa về</div><div class="bo" id="gan"></div>
+    <div class="nhan" id="tdTyLe"></div><div class="bo" id="tyLe"></div>
   </section>
   <section>
-    <h2>Xác suất kỳ sau</h2>
-    <div class="nhan">5 lô cao nhất</div><div class="bo" id="xsTop"></div>
+    <h2 id="tdXS"></h2>
+    <div class="nhan">5 lô được ước tính cao nhất</div><div class="bo" id="xsTop"></div>
     <label class="nhan" for="xsBo" style="display:block">Tính cho các lô bạn nhập</label>
     <input id="xsBo" inputmode="numeric" maxlength="29" autocomplete="off" placeholder="Ví dụ 52 13 68">
     <p id="xsKQ" role="status"></p>
   </section>
   <section>
-    <h2>Lịch sử bộ số</h2>
+    <h2>Lịch sử xác suất kỳ sau</h2>
     <div id="lsDS"></div>
   </section>
   <section>
@@ -120,10 +120,9 @@
 <main id="trangCT">
   <header><h1>Chú thích</h1><button id="dongCT">‹ Quay lại</button></header>
   <section>
-    <h2>Bộ số tham khảo</h2>
-    <p>Xổ số quay ngẫu nhiên. Bộ số này chỉ để tham khảo, không làm tăng khả năng trúng.</p>
+    <h2>Thống kê đến kỳ mới nhất</h2>
+    <p>Đây là số liệu các kỳ đã qua. Xổ số quay ngẫu nhiên, các số này không làm tăng khả năng trúng.</p>
     <p id="ctTyLe"></p>
-    <p id="thuLai"></p>
   </section>
   <section>
     <h2>Xác suất kỳ sau</h2>
@@ -132,8 +131,8 @@
     <p>Nhập một lô thì hiện số của hàm. Nhập từ hai lô thì tính theo lý thuyết, coi mọi lô ngang nhau.</p>
   </section>
   <section>
-    <h2>Lịch sử bộ số</h2>
-    <p>5 lô tỷ lệ cao và 5 lô khan của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. Số tô màu là đã về. Bấm vào một ngày để xem đủ kết quả.</p>
+    <h2>Lịch sử xác suất kỳ sau</h2>
+    <p>5 lô hàm xếp cao nhất và 5 lô khan của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. Công thức của hàm học từ các kỳ 03/2008–05/2021, nên chỉ các kỳ sau đó mới là chấm thật. Số tô màu là đã về. Bấm vào một ngày để xem đủ kết quả.</p>
     <p id="lsTT"></p>
   </section>
   <section>
@@ -252,12 +251,14 @@ function hien(r, tt) {
   mai.setUTCDate(mai.getUTCDate() + 1);
   $('trangThai').textContent = `${tt} Kỳ mới nhất: ${ngayVN(cuoi)}.`;
   $('ngay').min = rows[0][0]; $('ngay').max = cuoi;
-  $('tdBo').textContent = 'Bộ số tham khảo cho ' + ngayVN(mai.toISOString().slice(0, 10));
-  const o = ds => ds.map(c => `<span>${c}</span>`).join('');
-  $('nong').innerHTML = o(chonNong(loto)); $('gan').innerHTML = o(chonGan(loto));
+  $('tdBo').textContent = 'Thống kê đến ' + ngayVN(cuoi);
+  $('tdXS').textContent = 'Xác suất kỳ sau, ' + ngayVN(mai.toISOString().slice(0, 10));
+  const o = (ds, ghi) => ds.map(c => `<span>${c}<small>${ghi(c)}</small></span>`).join(''), d30 = demCap(loto.slice(-30)), dk = demKy(loto);
+  $('nong').innerHTML = o(chonNong(loto), c => `${d30[c]} lần`); $('gan').innerHTML = o(chonGan(loto), c => `${soVN(soKyChuaVe(loto, c))} kỳ`);
   const pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
   $('ctTyLe').textContent = `Tỷ lệ về cao nhất: % số kỳ lô đó có về, tính trong ${soVN(loto.length)} kỳ.`;
-  $('tyLe').innerHTML = chonTyLe(loto).map(c => `<span>${c}<small>${pt(demKy(loto)[c] / loto.length)}</small></span>`).join('');
+  $('tdTyLe').textContent = `Lô có tỷ lệ về cao nhất, số kỳ đã về trong ${soVN(loto.length)} kỳ (từ ${rows[0][0].slice(0, 4)})`;
+  $('tyLe').innerHTML = o(chonTyLe(loto), c => `${soVN(dk[c])} kỳ<br>${pt(dk[c] / loto.length)}`);
   const dangChon = $('khoang').value;
   $('thang').innerHTML = [...new Set(rows.map(x => x[0].slice(0, 7)))].reverse().map(t => `<option value="${t}">tháng ${t.slice(5)}/${t.slice(0, 4)}</option>`).join('');
   $('khoang').value = dangChon; // dữ liệu mới về thì giữ nguyên khoảng đang xem
@@ -294,7 +295,7 @@ $('xsBo').oninput = () => { // bàn phím số không có dấu cách nên tự 
     : `Ít nhất 1 lô về: ${phanTram(itNhat)}. Cả ${lo.length} lô về: ${phanTram(ca)}`;
 };
 function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết quả thật, mới nhất trước
-  const NHOM = { tyLe: 'Tỷ lệ cao', gan: 'Lô khan' }, tong = { tyLe: 0, gan: 0 };
+  const NHOM = { xs: 'Xác suất', gan: 'Lô khan' }, tong = { xs: 0, gan: 0 };
   const het = lichSu(loto), p = 1 - 0.99 ** 27, moi = het.length - 365; // chỉ vẽ 365 kỳ gần nhất, trung bình thì tính hết
   const ds = het.map((x, n) => {
     const dong = Object.keys(NHOM).map(k => {
@@ -304,9 +305,8 @@ function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết qu�
     }).join('');
     return n < moi ? '' : `<button data-i="${x.i}">${ngayVN(rows[x.i][0])}${dong}</button>`;
   });
-  const tb = x => x.toFixed(2).replace('.', ',') + '/5', pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
-  $('lsTT').textContent = `Trong ${soVN(ds.length)} kỳ, trung bình mỗi kỳ: tỷ lệ cao về ${tb(tong.tyLe / ds.length)}, lô khan về ${tb(tong.gan / ds.length)}. Chọn bừa 5 số cũng về khoảng ${tb(5 * p)}. Danh sách chỉ hiện 365 kỳ gần nhất.`;
-  $('thuLai').textContent = `Thử lại ${soVN(ds.length)} kỳ đã qua: tỷ lệ cao về ${pt(tong.tyLe / ds.length / 5)}, lô khan ${pt(tong.gan / ds.length / 5)}. Chọn bừa cũng được ${pt(p)}.`;
+  const tb = x => x.toFixed(2).replace('.', ',') + '/5';
+  $('lsTT').textContent = `Trong ${soVN(ds.length)} kỳ, trung bình mỗi kỳ: 5 lô của hàm về ${tb(tong.xs / ds.length)}, lô khan về ${tb(tong.gan / ds.length)}. Chọn bừa 5 số cũng về khoảng ${tb(5 * p)}. Danh sách chỉ hiện 365 kỳ gần nhất.`;
   $('lsDS').innerHTML = ds.reverse().join('');
 }
 $('tim').oninput = timSo;
