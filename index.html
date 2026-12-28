@@ -92,10 +92,7 @@
   </section>
   <section>
     <h2>Xác suất kỳ sau</h2>
-    <p>Hàm tính từ tỷ lệ về lâu dài, 30 kỳ gần nhất và số kỳ chưa về của từng lô.</p>
-    <div class="nhan">5 lô hàm xếp cao nhất</div><div class="bo" id="xsTop"></div>
-    <p id="xsTT"></p>
-    <p style="margin-top:8px">Chấm thử trên 2.034 kỳ hàm chưa từng thấy: 5 lô xếp đầu về 23,8%, đúng bằng chọn bừa.</p>
+    <div class="nhan">5 lô cao nhất</div><div class="bo" id="xsTop"></div>
     <label class="nhan" for="xsBo" style="display:block">Tính cho các lô bạn nhập</label>
     <input id="xsBo" inputmode="numeric" maxlength="29" autocomplete="off" placeholder="Ví dụ 52 13 68">
     <p id="xsKQ" role="status"></p>
@@ -262,16 +259,14 @@ function timSo() { // mọi giải có các chữ số cuối trùng với số 
 }
 const phanTram = x => (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: x < 0.001 ? 4 : x < 0.1 ? 2 : 1 }) + '%';
 function veXacSuat() {
-  const ds = xacSuat(loto), cuoi = ds[99];
-  $('xsTop').innerHTML = ds.slice(0, 5).map(x => `<span>${x.c}<small>${phanTram(x.p)}</small></span>`).join('');
-  $('xsTT').textContent = `Lô thấp nhất là ${cuoi.c}, ${phanTram(cuoi.p)}. Chọn bừa một lô là ${phanTram(P1)}, nên các lô gần như ngang nhau.`;
+  $('xsTop').innerHTML = xacSuat(loto).slice(0, 5).map(x => `<span>${x.c}<small>${phanTram(x.p)}</small></span>`).join('');
 }
 $('xsBo').oninput = () => { // bàn phím số không có dấu cách nên tự tách từng 2 chữ số
   const doi = $('xsBo').value.replace(/\D/g, '').match(/\d{1,2}/g) || [];
   $('xsBo').value = doi.join(' ');
   const lo = [...new Set(doi.filter(x => x.length === 2))], { itNhat, ca } = xacSuatBo(lo.length);
-  $('xsKQ').textContent = !lo.length ? '' : lo.length === 1 ? `Lô ${lo[0]} về ở kỳ sau: hàm tính ${phanTram(xacSuat(loto).find(x => x.c === lo[0]).p)}, chọn bừa ${phanTram(itNhat)}.`
-    : `${lo.length} lô ${lo.join(', ')}: có ít nhất một lô về ${phanTram(itNhat)}, cả ${lo.length} lô cùng về ${phanTram(ca)}. Tính theo lý thuyết, coi mọi lô ngang nhau.`;
+  $('xsKQ').textContent = !lo.length ? '' : lo.length === 1 ? `Lô ${lo[0]}: ${phanTram(xacSuat(loto).find(x => x.c === lo[0]).p)}`
+    : `Ít nhất 1 lô về: ${phanTram(itNhat)}. Cả ${lo.length} lô về: ${phanTram(ca)}`;
 };
 function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết quả thật, mới nhất trước
   const NHOM = { tyLe: 'Tỷ lệ cao', gan: 'Lô khan' }, tong = { tyLe: 0, gan: 0 };
