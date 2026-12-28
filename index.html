@@ -7,6 +7,7 @@
 <title>Xổ số miền Bắc</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
   /* 3 bộ màu; --a: nhóm nóng, --b: nhóm lâu chưa về, --cuoi: 2 số cuối, --o: ô về nhiều nhất trong bảng 00–99 */
   :root{color-scheme:dark;--bg:#002740;--card:#07344F;--muted:#0F415F;--border:#2D5F7D;--fg:#fff;--fg2:#B9D3DF;--err:#FFA3A5;
@@ -135,6 +136,7 @@
     <p id="ndTT"></p>
     <div id="ndDS"></div>
   </section>
+  <p id="ban" style="text-align:center">Phiên bản 19, ngày 29/12/2026</p>
 </main>
 <main id="trangCT">
   <header><h1>Chú thích</h1><button id="dongCT">‹ Quay lại</button></header>
@@ -182,6 +184,7 @@ const doc = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e)
 const ghi = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const ngayVN = s => s.split('-').reverse().join('/');
 let rows = [], loto = [], viTri = 0, cu = []; // cu: các kỳ từ 2025 trở về trước
+let daHien = '', dongTT = '', lanTai = 0; // dữ liệu đang hiện, dòng trạng thái, lúc hỏi máy chủ gần nhất
 const soVN = n => n.toLocaleString('vi-VN');
 
 /* ---------- Đăng nhập và lấy dữ liệu ---------- */
@@ -192,14 +195,15 @@ async function goi(d) {
 async function layCu() { // file lớn, tải một lần rồi giữ trong máy, không phụ thuộc VERSION của sw.js
   if (cu.length) return;
   try {
-    const kho = await caches.open('xsdl-1');
-    let r = await kho.match('lich_su.txt');
+    const kho = await caches.open('xsdl-1').catch(() => null); // không mở được kho lưu thì vẫn tải để xem
+    let r = kho && await kho.match('lich_su.txt');
     if (!r) {
       $('gateMsg').textContent = 'Đang tải kết quả các năm trước, chỉ tải một lần…';
       r = await fetch('lich_su.txt', { signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error(r.status);
       const chu = await r.text();
-      await kho.put('lich_su.txt', new Response(chu));
+      if (!/^2007-08-18 [\s\S]*2025-12-27( \d+){27}\s*$/.test(chu)) throw new Error('file thiếu'); // không lưu bản hỏng
+      if (kho) await kho.put('lich_su.txt', new Response(chu)).catch(() => {});
       r = new Response(chu);
     }
     cu = (await r.text()).trim().split(/\r?\n/).map(l => [l.slice(0, 10), l.slice(11)]);
@@ -230,16 +234,24 @@ function nhan(d) {
   if (d.error === 'denied') { ghi('xs_key', null); ghi('xs_rows', null); return khoa('Tài khoản này chưa được phép dùng app.'); }
   if (d.error === 'login') { ghi('xs_key', null); return khoa('Cần đăng nhập lại.'); }
   if (d.error) throw new Error(d.error);
-  ghi('xs_key', d.key); ghi('xs_rows', d.rows); ghi('xs_ten', d.ten || '');
-  hien(d.rows, 'Đã cập nhật.');
+  ghi('xs_key', d.key); ghi('xs_ten', d.ten || '');
+  hien(luuKy(d.rows), 'Đã cập nhật.');
   veNguoiDung(d.users);
 }
+function luuKy(r) { // giữ lại kỳ mới hơn đã lưu trong máy, phòng khi máy chủ vừa hỏi chậm hơn máy chủ kia
+  const moi = [...r, ...(doc('xs_rows') || []).filter(x => x[0] > r[r.length - 1][0])];
+  ghi('xs_rows', moi);
+  return moi;
+}
+// Sau 19:20 giờ Việt Nam thì phải có kỳ hôm nay, trước đó thì kỳ hôm qua
+const thieuKy = r => r[r.length - 1][0] < new Date(Date.now() - 1160 * 60000).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
 async function baoOnline() { // app đang mở thì 2 phút báo máy chủ một lần
   const key = doc('xs_key');
   if (document.hidden || !key || document.body.classList.contains('khoa')) return;
+  if (thieuKy(rows) && Date.now() - lanTai > 600000) return taiMoi(key); // app mở sẵn từ trước giờ quay thì tự lấy kỳ mới
   try {
     const d = await goi({ key, ping: 1 });
-    if (d.error === 'login' || d.error === 'denied') nhan(d); else veNguoiDung(d.users);
+    if (d.error === 'login' || d.error === 'denied') nhan(d); else if (!d.error) veNguoiDung(d.users);
   } catch (e) {} // mất mạng thì lần sau báo lại
 }
 setInterval(baoOnline, 120000);
@@ -249,15 +261,21 @@ async function moApp() {
   if (!key || !gan) return khoa();
   await layCu();
   hien(gan, 'Đang kiểm tra kết quả mới…');
-  try { nhan(await goi({ key })); }
-  catch (e) {
-    try {
-      const r = await docDuPhong();
-      if (r[r.length - 1][0] < gan[gan.length - 1][0]) throw new Error('cũ hơn bản đã lưu');
-      ghi('xs_rows', r);
-      hien(r, 'Máy chủ chính đang hỏng, xem bằng máy chủ dự phòng.');
-    } catch (e2) { hien(gan, 'Không có mạng, đang xem dữ liệu đã lưu.'); }
-  }
+  await taiMoi(key);
+}
+async function taiMoi(key) { // hỏi máy chủ chính; hỏng hoặc còn thiếu kỳ mới thì hỏi thêm máy chủ dự phòng
+  let hong = false;
+  lanTai = Date.now();
+  try {
+    const d = await goi({ key });
+    nhan(d);
+    if (d.error || !thieuKy(rows)) return;
+  } catch (e) { hong = true; }
+  const gan = doc('xs_rows') || rows.map(([n, s]) => [n, s.join(' ')]);
+  try {
+    const r = await docDuPhong(), coMoi = r[r.length - 1][0] > gan[gan.length - 1][0];
+    if (hong || coMoi) hien(luuKy(r), hong ? 'Máy chủ chính đang hỏng, xem bằng máy chủ dự phòng.' : 'Đã cập nhật từ máy chủ dự phòng.');
+  } catch (e) { if (hong) hien(gan, 'Không có mạng, đang xem dữ liệu đã lưu.'); }
 }
 async function docDuPhong() {
   const r = await fetch(DU_PHONG, { signal: AbortSignal.timeout(20000) });
@@ -269,12 +287,14 @@ async function docDuPhong() {
 function hien(r, tt) {
   document.body.classList.remove('khoa');
   $('ten').textContent = doc('xs_ten') ? 'Xin chào, ' + doc('xs_ten') : '';
+  const cuoi = r[r.length - 1][0], mai = new Date(cuoi + 'T12:00:00Z'), ban = cu.length + JSON.stringify(r);
+  $('trangThai').textContent = dongTT = `${tt} Kỳ mới nhất: ${ngayVN(cuoi)}.${cu.length ? '' : ' Chưa tải được kết quả các năm trước, mở lại app để tải.'}`;
+  if (ban === daHien) return; // không có gì mới thì không vẽ lại, giữ nguyên chỗ đang xem
+  const dangXem = viTri < rows.length - 1 && rows[viTri][0]; // đang xem ngày cũ thì vẫn ở ngày đó
   rows = [...cu.filter(x => x[0] < r[0][0]), ...r].map(([n, s]) => [n, s.split(' ')]);
   loto = rows.map(x => x[1].map(s => s.slice(-2)));
-  viTri = rows.length - 1;
-  const cuoi = rows[viTri][0], mai = new Date(cuoi + 'T12:00:00Z');
+  viTri = dangXem ? rows.findIndex(x => x[0] === dangXem) : rows.length - 1;
   mai.setUTCDate(mai.getUTCDate() + 1);
-  $('trangThai').textContent = `${tt} Kỳ mới nhất: ${ngayVN(cuoi)}.`;
   $('ngay').min = rows[0][0]; $('ngay').max = cuoi;
   $('tdBo').textContent = 'Thống kê đến ' + ngayVN(cuoi);
   $('tdXS').textContent = 'Xác suất kỳ sau, ' + ngayVN(mai.toISOString().slice(0, 10));
@@ -290,7 +310,8 @@ function hien(r, tt) {
   const thangCu = $('dbThang').value, cuoiCu = !$('dbThang').selectedIndex; // đang xem tháng mới nhất thì sang tháng mới theo dữ liệu
   $('dbThang').innerHTML = $('thang').innerHTML;
   if (thangCu && !cuoiCu) $('dbThang').value = thangCu;
-  veBang(); veDacBiet(); veLuoi(); veDauDuoi(); timSo(); veXacSuat(); veLichSu(); veCau();
+  veBang(); veDacBiet(); veLuoi(); veDauDuoi(); timSo(); veXacSuat(); $('xsBo').oninput(); veLichSu(); veCau();
+  daHien = ban;
 }
 function veBang() {
   const [n, so] = rows[viTri];
@@ -325,7 +346,7 @@ function timSo() { // mọi giải có các chữ số cuối trùng với số 
   $('timDS').innerHTML = kq.map(x => `<button data-i="${x.i}">${ngayVN(x.n)}<span>${
     x.v.map(([t, s]) => `${t} ${s.slice(0, s.length - q.length)}<b>${q}</b>`).join(', ')}</span></button>`).join('');
 }
-const phanTram = x => (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: x < 0.001 ? 4 : x < 0.1 ? 2 : 1 }) + '%';
+const phanTram = x => x < 5e-7 ? 'dưới 0,0001%' : (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: x < 0.001 ? 4 : x < 0.1 ? 2 : 1 }) + '%';
 function veXacSuat() {
   $('xsTop').innerHTML = xacSuat(loto).slice(0, 5).map(x => `<span>${x.c}<small>${phanTram(x.p)}</small></span>`).join('');
 }
@@ -382,14 +403,17 @@ function kyDaChon() { // các kỳ trong khoảng đang chọn: số kỳ cuối
 }
 function veLuoi() {
   const ky = kyDaChon(), d = demCap(ky), v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
-  const xep = Object.keys(d).sort((a, b) => d[b] - d[a] || a - b), ghep = ds => ds.map(c => `${c} (${d[c]} lần)`).join(', ');
+  const xep = Object.keys(d).sort((a, b) => d[b] - d[a] || a - b), ghep = ds => { // nhiều lô bằng lô cuối danh sách thì ghi thêm, không để hiểu nhầm là chỉ có 5
+    const n = d[ds[4]], con = v.filter(x => x === n).length - ds.filter(c => d[c] === n).length;
+    return ds.map(c => `${c} (${soVN(d[c])} lần)`).join(', ') + (con ? ` và ${con} lô khác cùng ${soVN(n)} lần` : '');
+  };
   $('tomTat').textContent = `${soVN(ky.length)} kỳ. Về nhiều nhất: ${ghep(xep.slice(0, 5))}. Về ít nhất: ${ghep(xep.slice(-5).reverse())}.`;
   $('chiTiet').textContent = '';
   $('luoi').innerHTML = Object.keys(d).sort().map(c => {
     const t = (d[c] - lo) / (hi - lo || 1), nen = it.map((x, i) => Math.round(x + (nhieu[i] - x) * t));
     const [r, g, b] = nen.map(x => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
     const chu = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff'; // màu chữ tương phản hơn với nền ô
-    return `<button data-c="${c}" aria-pressed="false" aria-label="${c}: ${d[c]} lần" style="background:rgb(${nen});color:${chu}">${c}</button>`;
+    return `<button data-c="${c}" aria-pressed="false" aria-label="${c}: ${soVN(d[c])} lần" style="background:rgb(${nen});color:${chu}">${c}</button>`;
   }).join('');
 }
 function veDauDuoi() { // đầu = chữ số hàng chục, đuôi = chữ số hàng đơn vị của lô
@@ -398,7 +422,7 @@ function veDauDuoi() { // đầu = chữ số hàng chục, đuôi = chữ số 
   const max = Math.max(...cot.flat());
   $('ddTT').textContent = `Số 68 có đầu 6, đuôi 8. Trong ${soVN(ky.length)} kỳ, mỗi đầu hoặc đuôi về trung bình ${soVN(ky.length * $('loc').value / 10)} lần.`;
   $('dauDuoi').innerHTML = cot.map((ds, v) => `<div>${ds.map((n, x) =>
-    `<button data-v="${v}" data-x="${x}" aria-pressed="false"><b>${['Đầu', 'Đuôi'][v]} ${x}</b><span>${n} lần</span><i style="width:${n / max * 100}%"></i></button>`).join('')}</div>`).join('');
+    `<button data-v="${v}" data-x="${x}" aria-pressed="false"><b>${['Đầu', 'Đuôi'][v]} ${x}</b><span>${soVN(n)} lần</span><i style="width:${n / max * 100}%"></i></button>`).join('')}</div>`).join('');
   $('ddCT').textContent = '';
 }
 function veNguoiDung(ds) { // máy chủ chỉ gửi danh sách này cho chủ app
@@ -427,7 +451,7 @@ $('truoc').onclick = () => { viTri--; veBang(); };
 $('sau').onclick = () => { viTri++; veBang(); };
 $('ngay').onchange = e => {
   const i = rows.findIndex(r => r[0] === e.target.value);
-  if (i < 0) $('trangThai').textContent = 'Ngày đó không có kết quả.'; else viTri = i;
+  if (i < 0) $('trangThai').textContent = 'Ngày đó không có kết quả.'; else { viTri = i; $('trangThai').textContent = dongTT; }
   veBang();
 };
 $('khoang').onchange = $('loc').onchange = () => { veLuoi(); veDauDuoi(); };
@@ -435,13 +459,13 @@ $('dauDuoi').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#dauDuoi button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const { v, x } = b.dataset, d = demCap(kyDaChon());
-  $('ddCT').textContent = `${['Đầu', 'Đuôi'][v]} ${x}: ` + CAP.filter(c => c[v] === x).sort((p, q) => d[q] - d[p] || p - q).map(c => `${c} (${d[c]} lần)`).join(', ') + '.';
+  $('ddCT').textContent = `${['Đầu', 'Đuôi'][v]} ${x}: ` + CAP.filter(c => c[v] === x).sort((p, q) => d[q] - d[p] || p - q).map(c => `${c} (${soVN(d[c])} lần)`).join(', ') + '.';
 };
 $('luoi').onclick = e => {
   const c = e.target.dataset.c; if (!c) return;
   document.querySelectorAll('#luoi button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
   const g = soKyChuaVe(locGiai(loto), c);
-  $('chiTiet').textContent = `Lô ${c}: về ${demCap(kyDaChon())[c]} lần trong khoảng đã chọn, ` + (g ? `${g} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
+  $('chiTiet').textContent = `Lô ${c}: về ${soVN(demCap(kyDaChon())[c])} lần trong khoảng đã chọn, ` + (g ? `${soVN(g)} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
 };
 $('moCT').onclick = () => { document.body.classList.add('ct'); scrollTo(0, 0); };
 $('dongCT').onclick = () => { document.body.classList.remove('ct'); $('nguoiDung').scrollIntoView(); };
