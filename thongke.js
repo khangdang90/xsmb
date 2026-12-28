@@ -65,4 +65,31 @@ function xacSuatBo(k) { // k lô khác nhau: có ít nhất một lô về, và 
   for (let j = 0; j <= k; j++) { ca += (j % 2 ? -1 : 1) * toHop * (1 - j / 100) ** 27; toHop = toHop * (k - j) / (j + 1); }
   return { itNhat: 1 - (1 - k / 100) ** 27, ca };
 }
-if (typeof module !== 'undefined') module.exports = { demCap, soKyChuaVe, chonNong, chonGan, demKy, chonTyLe, thuLai, lichSu, xacSuat, xacSuatBo };
+// Soi cầu vị trí: ghép 2 chữ số ở 2 vị trí cố định của kỳ i (107 chữ số, 5.671 cặp) thành lô xy và yx cho kỳ i+1.
+// Mỗi kỳ chọn 5 cặp lô khác nhau có cầu đang đúng nhiều kỳ liền nhất; bằng nhau thì vị trí đứng trước được chọn.
+function soiCau(ds) { // ds: mỗi kỳ là mảng 27 số; phần tử cuối của kết quả là cho kỳ sau
+  const V = 107, dai = new Uint8Array(V * (V - 1) / 2), co = new Uint8Array(100), ra = [];
+  let truoc = null;
+  ds.forEach((so, i) => {
+    const s = Array.from(so.join(''), Number), tot = new Int16Array(100).fill(-1), dau = new Int16Array(100);
+    co.fill(0);
+    so.forEach(x => { const c = +x.slice(-2); co[c] = co[c % 10 * 10 + (c / 10 | 0)] = 1; }); // đánh dấu cả số đảo
+    for (let a = 0, k = 0; a < V; a++) for (let b = a + 1; b < V; b++, k++) {
+      if (truoc) dai[k] = co[truoc[a] * 10 + truoc[b]] ? dai[k] + 1 : 0;
+      const c = s[a] < s[b] ? s[a] * 10 + s[b] : s[b] * 10 + s[a];
+      if (dai[k] > tot[c]) { tot[c] = dai[k]; dau[c] = k; }
+    }
+    truoc = s;
+    const cau = [];
+    for (let n = 0; n < 5; n++) {
+      let m = -1;
+      for (let c = 0; c < 100; c++) if (tot[c] >= 0 && (m < 0 || tot[c] > tot[m] || tot[c] === tot[m] && dau[c] < dau[m])) m = c;
+      if (m < 0) break;
+      cau.push({ c: CAP[m], dai: tot[m], k: dau[m] });
+      tot[m] = -1;
+    }
+    ra.push({ i, cau });
+  });
+  return ra;
+}
+if (typeof module !== 'undefined') module.exports = { demCap, soKyChuaVe, chonNong, chonGan, demKy, chonTyLe, thuLai, lichSu, xacSuat, xacSuatBo, soiCau };

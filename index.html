@@ -50,9 +50,10 @@
   .dd{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:4px 0 12px} .dd button,.dd p{color:var(--fg);font-size:16px;align-content:center;display:grid;grid-template-columns:auto 1fr;gap:0 8px;width:100%;min-height:44px;padding:5px 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;text-align:left}
   .dd span{text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums} .dd i{grid-column:1/3;height:6px;border-radius:0 4px 4px 0;background:var(--o)} .dd [aria-pressed=true]{background:var(--muted)}
   #ngayDD p{min-height:34px;font-size:16px} #ngayDD span{text-align:left;word-spacing:4px;color:var(--fg)} #ngayDD p>b{width:18px;color:var(--fg2)} #ngayDD span b{color:var(--cuoi)}
-  #lsDS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
-  #lsDS div{display:flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg2);font-variant-numeric:tabular-nums} #lsDS small{width:76px;font-size:14px} #lsDS b{width:44px;text-align:right;color:var(--fg)}
-  #lsDS span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .ve{background:var(--a);color:var(--a-chu);font-weight:700} #lsDS .gan .ve{background:var(--b);color:var(--b-chu)}
+  #cauDS div{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;border-top:1px solid var(--border);padding:8px 0} #cauDS b{font-size:22px;grid-row:1/3;min-width:76px;color:var(--cuoi);font-variant-numeric:tabular-nums} #cauDS small{font-size:14px;color:var(--fg2)}
+  #lsDS,#cauLS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button,#cauLS button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
+  #lsDS div,#cauLS div{display:flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg2);font-variant-numeric:tabular-nums} #lsDS small{width:76px;font-size:14px} #lsDS b,#cauLS b{width:44px;text-align:right;color:var(--fg)}
+  #lsDS span,#cauLS span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .ve,#cauLS .ve{background:var(--a);color:var(--a-chu);font-weight:700} #lsDS .gan .ve{background:var(--b);color:var(--b-chu)}
   #ndDS{margin-top:8px} #ndDS div{border-top:1px solid var(--border);padding:10px 0;overflow-wrap:anywhere} #ndDS p{font-size:14px} #ndDS .on::before{content:'● '} #ndDS span{float:right;margin-left:12px;font-size:14px;color:var(--fg2)} #ndDS .on{color:var(--fg);font-weight:600}
   #trangCT,.ct main{display:none} .ct #trangCT{display:grid} #trangCT p+p{margin-top:8px}
   #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
@@ -111,6 +112,13 @@
     <div id="lsDS"></div>
   </section>
   <section>
+    <h2 id="tdCau"></h2>
+    <div id="cauDS"></div>
+    <div class="nhan">Lịch sử soi cầu</div>
+    <p>Qua 6.878 kỳ: cầu đúng 40,3%, chọn bừa 40,2%</p>
+    <div id="cauLS"></div>
+  </section>
+  <section>
     <h2>Thống kê lô</h2>
     <label class="hang"><span>Tính trong</span><select id="khoang"><option value="30">30 kỳ cuối</option><option value="100">100 kỳ cuối</option><option value="0">tất cả các kỳ</option><optgroup label="Theo tháng" id="thang"></optgroup></select></label>
     <label class="hang" style="margin-top:8px"><span>Của</span><select id="loc"><option value="27">tất cả 27 giải</option><option value="1">chỉ giải đặc biệt</option></select></label>
@@ -145,6 +153,12 @@
     <h2>Lịch sử xác suất kỳ sau</h2>
     <p>5 lô hàm xếp cao nhất và 5 lô khan của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. Công thức của hàm học từ các kỳ 03/2008–05/2021, nên chỉ các kỳ sau đó mới là chấm thật. Số tô màu là đã về. Bấm vào một ngày để xem đủ kết quả.</p>
     <p id="lsTT"></p>
+  </section>
+  <section>
+    <h2>Soi cầu</h2>
+    <p>Lấy 2 chữ số ở 2 vị trí cố định của kỳ này, ghép thành lô (cả số đảo) cho kỳ sau. Có 5.671 cặp vị trí. App chọn 5 cặp lô có cầu đang đúng nhiều kỳ liền nhất. Lịch sử tính lại từng ngày, chỉ từ các kỳ trước ngày đó.</p>
+    <p>Chấm 6.878 kỳ (đến 28/12/2026): 5 cầu đúng 40,3%, chọn bừa 40,2%. Cầu đúng từ 10 kỳ liền trở lên thì kỳ sau cũng chỉ khoảng 40%.</p>
+    <p>Thử với số quay ngẫu nhiên hoàn toàn cũng ra cầu dài tới 21 kỳ liền. Cầu dài là do có quá nhiều cặp để chọn, không phải quy luật.</p>
   </section>
   <section>
     <h2>Thống kê lô</h2>
@@ -276,7 +290,7 @@ function hien(r, tt) {
   const thangCu = $('dbThang').value, cuoiCu = !$('dbThang').selectedIndex; // đang xem tháng mới nhất thì sang tháng mới theo dữ liệu
   $('dbThang').innerHTML = $('thang').innerHTML;
   if (thangCu && !cuoiCu) $('dbThang').value = thangCu;
-  veBang(); veDacBiet(); veLuoi(); veDauDuoi(); timSo(); veXacSuat(); veLichSu();
+  veBang(); veDacBiet(); veLuoi(); veDauDuoi(); timSo(); veXacSuat(); veLichSu(); veCau();
 }
 function veBang() {
   const [n, so] = rows[viTri];
@@ -337,11 +351,26 @@ function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết qu�
   $('lsTT').textContent = `Trong ${soVN(ds.length)} kỳ, trung bình mỗi kỳ: 5 lô của hàm về ${tb(tong.xs / ds.length)}, lô khan về ${tb(tong.gan / ds.length)}. Chọn bừa 5 số cũng về khoảng ${tb(5 * p)}. Danh sách chỉ hiện 365 kỳ gần nhất.`;
   $('lsDS').innerHTML = ds.reverse().join('');
 }
+function veCau() { // cầu vị trí cho kỳ sau, và chấm lại 365 kỳ gần nhất; đọc thêm 60 kỳ trước đó để đếm số kỳ liền
+  const dau = Math.max(0, rows.length - 426), kq = soiCau(rows.slice(dau).map(x => x[1]));
+  const vt = rows[0][1].flatMap((s, j) => Array.from(s, (_, n) => {
+    const thu = TEN.slice(0, j).filter(t => t === TEN[j]).length + 1, nhieu = TEN.filter(t => t === TEN[j]).length > 1;
+    return `${TEN[j]}${nhieu ? ` số thứ ${thu}` : ''} chữ số ${n + 1}`;
+  }));
+  const viTriCau = k => { let a = 0; while (k >= vt.length - 1 - a) k -= vt.length - 1 - a++; return [a, a + 1 + k]; };
+  const cap = c => c[0] === c[1] ? c : c + '-' + c[1] + c[0];
+  $('tdCau').textContent = 'Soi cầu kỳ sau, ' + $('tdXS').textContent.slice(-10);
+  $('cauDS').innerHTML = kq[kq.length - 1].cau.map(x => `<div><b>${cap(x.c)}</b><span>đúng ${x.dai} kỳ liền</span><small>${viTriCau(x.k).map(j => vt[j]).join(' + ')}</small></div>`).join('');
+  $('cauLS').innerHTML = kq.slice(-366, -1).map(x => { // cầu tính từ kỳ i, chấm bằng kết quả kỳ i + 1
+    const i = dau + x.i + 1, dung = x.cau.map(y => loto[i].includes(y.c) || loto[i].includes(y.c[1] + y.c[0]));
+    return `<button data-i="${i}">${ngayVN(rows[i][0])}<div>${x.cau.map((y, n) => `<span${dung[n] ? ' class="ve"' : ''}>${cap(y.c)}</span>`).join('')}<b>${dung.filter(Boolean).length}/5</b></div></button>`;
+  }).reverse().join('');
+}
 $('tim').oninput = timSo;
 $('dbThang').onchange = veDacBiet;
 $('dbTruoc').onclick = () => { $('dbThang').selectedIndex++; veDacBiet(); };
 $('dbSau').onclick = () => { $('dbThang').selectedIndex--; veDacBiet(); };
-$('timDS').onclick = $('dbDS').onclick = $('lsDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
+$('timDS').onclick = $('dbDS').onclick = $('cauLS').onclick = $('lsDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
   const b = e.target.closest('button'); if (!b) return;
   viTri = +b.dataset.i; veBang(); $('bang').closest('section').scrollIntoView({ behavior: 'smooth' });
 };
