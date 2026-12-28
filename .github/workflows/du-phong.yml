@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: du-phong
 jobs:
   cap-nhat:
     runs-on: ubuntu-latest
@@ -18,4 +19,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ket_qua.csv
-          git diff --cached --quiet || (git commit -m "Thêm kết quả mới" && git push)
+          git diff --cached --quiet || (git commit -m "Thêm kết quả mới" && git pull --rebase && git push)
