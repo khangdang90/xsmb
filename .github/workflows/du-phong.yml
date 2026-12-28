@@ -1,0 +1,21 @@
+# 19:25 và 21:25 giờ Việt Nam (GitHub tính giờ UTC, có thể chạy trễ)
+name: Cập nhật dự phòng
+on:
+  schedule:
+    - cron: '25 12 * * *'
+    - cron: '25 14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cap-nhat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node du_phong.js
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ket_qua.csv
+          git diff --cached --quiet || (git commit -m "Thêm kết quả mới" && git push)
