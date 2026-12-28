@@ -65,7 +65,7 @@
   <button id="gateRetry" hidden>Thử lại</button>
 </div></div>
 <main>
-  <header><h1>Xổ số miền Bắc</h1><a class="nut" href="https://www.kqxs.vn/mien-bac" target="_blank" rel="noopener">Xem trực tiếp</a></header>
+  <header><div><h1>Xổ số miền Bắc</h1><p id="ten" style="overflow-wrap:anywhere"></p></div><a class="nut" href="https://www.kqxs.vn/mien-bac" target="_blank" rel="noopener">Xem trực tiếp</a></header>
   <div class="hang" style="justify-content:space-between"><p id="trangThai" role="status"></p><div id="mau" role="group" aria-label="Màu giao diện">
     <button data-m="xanh" aria-label="Xanh tím than"><i style="background:conic-gradient(#FD6A6D 0 33%,#B3DEE9 0 66%,#002740 0)"></i></button>
     <button data-m="den" aria-label="Đen tuyền"><i style="background:conic-gradient(#E1081F 0 33%,#B5DFF5 0 66%,#070201 0)"></i></button>
@@ -156,7 +156,7 @@ function nhan(d) {
   if (d.error === 'denied') { ghi('xs_key', null); ghi('xs_rows', null); return khoa('Tài khoản này chưa được phép dùng app.'); }
   if (d.error === 'login') { ghi('xs_key', null); return khoa('Cần đăng nhập lại.'); }
   if (d.error) throw new Error(d.error);
-  ghi('xs_key', d.key); ghi('xs_rows', d.rows);
+  ghi('xs_key', d.key); ghi('xs_rows', d.rows); ghi('xs_ten', d.ten || '');
   hien(d.rows, 'Đã cập nhật.');
   veNguoiDung(d.users);
 }
@@ -181,6 +181,7 @@ async function moApp() {
 /* ---------- Hiển thị ---------- */
 function hien(r, tt) {
   document.body.classList.remove('khoa');
+  $('ten').textContent = doc('xs_ten') ? 'Xin chào, ' + doc('xs_ten') : '';
   rows = r.map(([n, s]) => [n, s.split(' ')]);
   loto = rows.map(x => x[1].map(s => s.slice(-2)));
   viTri = rows.length - 1;
