@@ -43,6 +43,10 @@
   #tim{width:100%;margin:8px 0;font-size:18px}
   #timDS{max-height:380px;overflow-y:auto} #timDS button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
   #timDS span{color:var(--fg2)} #timDS b{color:var(--cuoi)}
+  #lsDS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
+  #lsDS div{display:flex;justify-content:space-between} #lsDS .so{gap:2px;margin-top:6px;color:var(--fg2);font-variant-numeric:tabular-nums}
+  #lsDS .so span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .so span:nth-child(6){margin-left:10px}
+  #lsDS .so .ve{background:var(--a);color:var(--a-chu);font-weight:700} #lsDS .so .ve.g{background:var(--b);color:var(--b-chu)}
   #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
   #gate .box{max-width:380px;width:100%;text-align:center;display:grid;gap:14px;justify-items:center}
   .khoa #gate{display:flex} .khoa main{display:none} #gateBtn{color-scheme:light} .loi{color:var(--err)}
@@ -81,6 +85,12 @@
     <div class="nhan">Lô về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
     <div class="nhan">Lô lâu chưa về nhất (lô gan)</div><div class="bo" id="gan"></div>
     <p id="thuLai"></p>
+  </section>
+  <section>
+    <h2>Lịch sử bộ số</h2>
+    <p>Bộ số của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. 5 số bên trái là lô về nhiều, 5 số bên phải là lô gan. Số tô màu là đã về.</p>
+    <p id="lsTT" style="margin-top:8px"></p>
+    <div id="lsDS"></div>
   </section>
   <section>
     <h2>Thống kê lô</h2>
@@ -161,7 +171,7 @@ function hien(r, tt) {
   const dangChon = $('khoang').value;
   $('thang').innerHTML = [...new Set(rows.map(x => x[0].slice(0, 7)))].reverse().map(t => `<option value="${t}">tháng ${t.slice(5)}/${t.slice(0, 4)}</option>`).join('');
   $('khoang').value = dangChon; // dữ liệu mới về thì giữ nguyên khoảng đang xem
-  veBang(); veLuoi(); timSo();
+  veBang(); veLuoi(); timSo(); veLichSu();
 }
 function veBang() {
   const [n, so] = rows[viTri];
@@ -182,8 +192,20 @@ function timSo() { // mọi giải có các chữ số cuối trùng với số 
   $('timDS').innerHTML = kq.map(x => `<button data-i="${x.i}">${ngayVN(x.n)}<span>${
     x.v.map(([t, s]) => `${t} ${s.slice(0, s.length - q.length)}<b>${q}</b>`).join(', ')}</span></button>`).join('');
 }
+function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết quả thật, mới nhất trước
+  let tong = 0;
+  const ds = lichSu(loto).map(({ i, nong, gan }) => {
+    const o = (bo, k) => bo.map(c => `<span${loto[i].includes(c) ? ` class="ve ${k}"` : ''}>${c}</span>`).join('');
+    const ve = [...nong, ...gan].filter(c => loto[i].includes(c)).length;
+    tong += ve;
+    return `<button data-i="${i}"><div><span>${ngayVN(rows[i][0])}</span><b>về ${ve}/10</b></div><div class="so">${o(nong, '')}${o(gan, 'g')}</div></button>`;
+  });
+  const tb = x => x.toFixed(2).replace('.', ',');
+  $('lsTT').textContent = `${ds.length} kỳ: trung bình về ${tb(tong / ds.length)}/10 số mỗi kỳ. Chọn bừa 10 số cũng về khoảng ${tb(10 * (1 - 0.99 ** 27))}.`;
+  $('lsDS').innerHTML = ds.reverse().join('');
+}
 $('tim').oninput = timSo;
-$('timDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
+$('timDS').onclick = $('lsDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
   const b = e.target.closest('button'); if (!b) return;
   viTri = +b.dataset.i; veBang(); $('bang').closest('section').scrollIntoView({ behavior: 'smooth' });
 };
