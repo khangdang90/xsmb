@@ -94,7 +94,7 @@
 <script src="thongke.js"></script>
 <script>
 const GOOGLE_CLIENT_ID = '496068483901-6vqjrtcr1usct0q08d4fh3fkqdhsgqut.apps.googleusercontent.com';
-const API_URL = location.hostname === 'localhost' ? '/api' : ''; // Web app URL của Apps Script; localhost là để chạy thử
+const API_URL = location.hostname === 'localhost' ? '/api' : 'https://script.google.com/macros/s/AKfycbw49dN3hFrxzDvhL1PpRVZ8nl24uHm3ZVtHL3tw0fQzMwNrIEjIaHAxyjn4PVXD_uo/exec'; // Web app URL của Apps Script; localhost là để chạy thử
 const GIAI = [['ĐB', 1], ['G1', 1], ['G2', 2], ['G3', 6], ['G4', 4], ['G5', 6], ['G6', 3], ['G7', 4]];
 const $ = id => document.getElementById(id);
 const doc = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
