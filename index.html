@@ -46,10 +46,10 @@
   #timDS span{color:var(--fg2)} #timDS b{color:var(--cuoi)}
   #dauDuoi{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:4px 0 12px} #dauDuoi button{display:grid;grid-template-columns:auto 1fr;gap:0 8px;width:100%;min-height:44px;padding:5px 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;text-align:left}
   #dauDuoi span{text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums} #dauDuoi i{grid-column:1/3;height:6px;border-radius:0 4px 4px 0;background:var(--o)} #dauDuoi [aria-pressed=true]{background:var(--muted)}
-  #lsDS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
-  #lsDS div{display:flex;justify-content:space-between} #lsDS .so{gap:2px;margin-top:6px;color:var(--fg2);font-variant-numeric:tabular-nums}
-  #lsDS .so span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .so span:nth-child(6){margin-left:10px}
-  #lsDS .so .ve{background:var(--a);color:var(--a-chu);font-weight:700} #lsDS .so .ve.g{background:var(--b);color:var(--b-chu)}
+  #lsDS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button{display:flex;align-items:center;gap:2px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
+  #lsDS button{color:var(--fg2);font-variant-numeric:tabular-nums} #lsDS small{width:88px;font-size:15px;color:var(--fg)} #lsDS b{width:44px;text-align:right;color:var(--fg)}
+  #lsDS span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .ve{background:var(--a);color:var(--a-chu);font-weight:700}
+  #ndDS{margin-top:8px} #ndDS div{border-top:1px solid var(--border);padding:10px 0;overflow-wrap:anywhere} #ndDS p{font-size:14px} #ndDS .on::before{content:'● '} #ndDS span{float:right;margin-left:12px;font-size:14px;color:var(--fg2)} #ndDS .on{color:var(--fg);font-weight:600}
   #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
   #gate .box{max-width:380px;width:100%;text-align:center;display:grid;gap:14px;justify-items:center}
   .khoa #gate{display:flex} .khoa main{display:none} #gateBtn{color-scheme:light} .loi{color:var(--err)}
@@ -92,7 +92,7 @@
   </section>
   <section>
     <h2>Lịch sử bộ số</h2>
-    <p>Bộ số của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. 5 số bên trái là lô về nhiều, 5 số bên phải là lô gan. Số tô màu là đã về.</p>
+    <p>5 lô có tỷ lệ về cao nhất của từng ngày, tính lại chỉ từ các kỳ trước ngày đó. Số tô màu là đã về.</p>
     <p id="lsTT" style="margin-top:8px"></p>
     <div id="lsDS"></div>
   </section>
@@ -107,6 +107,12 @@
     <p id="ddTT"></p>
     <div id="dauDuoi"></div>
     <p id="ddCT" role="status"></p>
+  </section>
+  <section id="nguoiDung" hidden>
+    <h2>Người dùng</h2>
+    <p>Chỉ tài khoản chủ app thấy mục này.</p>
+    <p id="ndTT" style="margin-top:8px"></p>
+    <div id="ndDS"></div>
   </section>
 </main>
 <script src="thongke.js"></script>
@@ -152,7 +158,18 @@ function nhan(d) {
   if (d.error) throw new Error(d.error);
   ghi('xs_key', d.key); ghi('xs_rows', d.rows);
   hien(d.rows, 'Đã cập nhật.');
+  veNguoiDung(d.users);
 }
+async function baoOnline() { // app đang mở thì 2 phút báo máy chủ một lần
+  const key = doc('xs_key');
+  if (document.hidden || !key || document.body.classList.contains('khoa')) return;
+  try {
+    const d = await goi({ key, ping: 1 });
+    if (d.error === 'login' || d.error === 'denied') nhan(d); else veNguoiDung(d.users);
+  } catch (e) {} // mất mạng thì lần sau báo lại
+}
+setInterval(baoOnline, 120000);
+document.addEventListener('visibilitychange', baoOnline);
 async function moApp() {
   const key = doc('xs_key'), cu = doc('xs_rows');
   if (!key || !cu) return khoa();
@@ -177,7 +194,7 @@ function hien(r, tt) {
   const pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
   $('tdTyLe').textContent = `Lô có tỷ lệ về cao nhất (% số kỳ có về, trong ${loto.length} kỳ)`;
   $('tyLe').innerHTML = chonTyLe(loto).map(c => `<span>${c}<small>${pt(demKy(loto)[c] / loto.length)}</small></span>`).join('');
-  $('thuLai').textContent = `Thử lại ${loto.length - 100} kỳ đã qua: nhóm về nhiều ${pt(thuLai(loto, chonNong))}, lô gan ${pt(thuLai(loto, chonGan))}, nhóm tỷ lệ cao ${pt(thuLai(loto, chonTyLe))}. Chọn bừa cũng được ${pt(1 - 0.99 ** 27)}.`;
+  $('thuLai').textContent = `Thử lại ${loto.length - 100} kỳ đã qua: nhóm tỷ lệ cao về ${pt(thuLai(loto, chonTyLe))}. Chọn bừa cũng được ${pt(1 - 0.99 ** 27)}.`;
   const dangChon = $('khoang').value;
   $('thang').innerHTML = [...new Set(rows.map(x => x[0].slice(0, 7)))].reverse().map(t => `<option value="${t}">tháng ${t.slice(5)}/${t.slice(0, 4)}</option>`).join('');
   $('khoang').value = dangChon; // dữ liệu mới về thì giữ nguyên khoảng đang xem
@@ -202,16 +219,15 @@ function timSo() { // mọi giải có các chữ số cuối trùng với số 
   $('timDS').innerHTML = kq.map(x => `<button data-i="${x.i}">${ngayVN(x.n)}<span>${
     x.v.map(([t, s]) => `${t} ${s.slice(0, s.length - q.length)}<b>${q}</b>`).join(', ')}</span></button>`).join('');
 }
-function veLichSu() { // bộ số của mỗi kỳ đã qua so với kết quả thật, mới nhất trước
+function veLichSu() { // 5 lô tỷ lệ cao của mỗi kỳ đã qua so với kết quả thật, mới nhất trước
   let tong = 0;
-  const ds = lichSu(loto).map(({ i, nong, gan }) => {
-    const o = (bo, k) => bo.map(c => `<span${loto[i].includes(c) ? ` class="ve ${k}"` : ''}>${c}</span>`).join('');
-    const ve = [...nong, ...gan].filter(c => loto[i].includes(c)).length;
-    tong += ve;
-    return `<button data-i="${i}"><div><span>${ngayVN(rows[i][0])}</span><b>về ${ve}/10</b></div><div class="so">${o(nong, '')}${o(gan, 'g')}</div></button>`;
+  const ds = lichSu(loto).map(({ i, bo }) => {
+    const ve = bo.filter(c => loto[i].includes(c));
+    tong += ve.length;
+    return `<button data-i="${i}"><small>${ngayVN(rows[i][0])}</small>${bo.map(c => `<span${ve.includes(c) ? ' class="ve"' : ''}>${c}</span>`).join('')}<b>${ve.length}/5</b></button>`;
   });
-  const tb = x => x.toFixed(2).replace('.', ',');
-  $('lsTT').textContent = `${ds.length} kỳ: trung bình về ${tb(tong / ds.length)}/10 số mỗi kỳ. Chọn bừa 10 số cũng về khoảng ${tb(10 * (1 - 0.99 ** 27))}.`;
+  const tb = x => x.toFixed(2).replace('.', ',') + '/5';
+  $('lsTT').textContent = `Trong ${ds.length} kỳ, trung bình mỗi kỳ về ${tb(tong / ds.length)}. Chọn bừa 5 số cũng về khoảng ${tb(5 * (1 - 0.99 ** 27))}.`;
   $('lsDS').innerHTML = ds.reverse().join('');
 }
 $('tim').oninput = timSo;
@@ -244,6 +260,21 @@ function veDauDuoi() { // đầu = chữ số hàng chục, đuôi = chữ số 
   $('dauDuoi').innerHTML = cot.map((ds, v) => `<div>${ds.map((n, x) =>
     `<button data-v="${v}" data-x="${x}" aria-pressed="false"><b>${['Đầu', 'Đuôi'][v]} ${x}</b><span>${n} lần</span><i style="width:${n / max * 100}%"></i></button>`).join('')}</div>`).join('');
   $('ddCT').textContent = 'Bấm vào một đầu hoặc đuôi để xem từng lô.';
+}
+function veNguoiDung(ds) { // máy chủ chỉ gửi danh sách này cho chủ app
+  $('nguoiDung').hidden = !ds;
+  if (!ds) return;
+  const on = u => u.giay < 180 && !u.chan; // báo 2 phút một lần, quá 3 phút không báo là đã thoát
+  const luc = g => g < 3600 ? `${Math.max(1, Math.round(g / 60))} phút trước` : g < 86400 ? `${Math.round(g / 3600)} giờ trước` : `${Math.round(g / 86400)} ngày trước`;
+  $('ndTT').textContent = `${ds.filter(on).length} đang online, tổng ${ds.length} người.`;
+  $('ndDS').replaceChildren(...ds.sort((a, b) => a.giay - b.giay).map(u => {
+    const o = document.createElement('div'), tt = document.createElement('span'), ten = document.createElement('b'), p = document.createElement('p');
+    tt.textContent = u.chan ? 'Đã chặn' : on(u) ? 'Online' : luc(u.giay); tt.className = on(u) ? 'on' : '';
+    ten.textContent = u.ten || u.email; // textContent: tên do người dùng đặt, không được chạy như HTML
+    p.textContent = `${u.email}. Đăng nhập ${u.dangNhap} lần, mở app ${u.lan} lần.`;
+    o.append(tt, ten, p);
+    return o;
+  }));
 }
 function doiMau(m) {
   document.documentElement.dataset.mau = m;

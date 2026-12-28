@@ -28,7 +28,7 @@ function thuLai(loto, cach) { // tỷ lệ về nếu chọn theo cách này ở
   for (let i = 100; i < loto.length; i++) for (const c of cach(loto.slice(0, i))) if (loto[i].includes(c)) trung++;
   return trung / ((loto.length - 100) * 5);
 }
-function lichSu(loto) { // bộ số ở mọi kỳ từ kỳ 101, chỉ dùng dữ liệu trước đó
-  return loto.slice(100).map((_, k) => { const truoc = loto.slice(0, 100 + k); return { i: 100 + k, nong: chonNong(truoc), gan: chonGan(truoc) }; });
+function lichSu(loto) { // 5 lô tỷ lệ cao ở mọi kỳ từ kỳ 101, chỉ dùng dữ liệu trước đó
+  return loto.slice(100).map((_, k) => ({ i: 100 + k, bo: chonTyLe(loto.slice(0, 100 + k)) }));
 }
 if (typeof module !== 'undefined') module.exports = { demCap, soKyChuaVe, chonNong, chonGan, demKy, chonTyLe, thuLai, lichSu };
