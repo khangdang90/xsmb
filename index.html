@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#002740">
+<title>Xổ số miền Bắc</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  /* 3 bộ màu; --a: nhóm nóng, --b: nhóm lâu chưa về, --cuoi: 2 số cuối, --o: ô về nhiều nhất trong bảng 00–99 */
+  :root{color-scheme:dark;--bg:#002740;--card:#07344F;--muted:#0F415F;--border:#2D5F7D;--fg:#fff;--fg2:#B9D3DF;--err:#FFA3A5;
+    --a:#FD6A6D;--a-chu:#1c0507;--b:#B3DEE9;--b-chu:#002740;--cuoi:#B3DEE9;--o:#B3DEE9}
+  :root[data-mau=den]{--bg:#070201;--card:#17100E;--muted:#2A1F1C;--border:#4F403B;--fg2:#CFC3BF;--err:#FF8E99;
+    --a:#E1081F;--a-chu:#fff;--b:#B5DFF5;--b-chu:#070201;--cuoi:#B5DFF5;--o:#E1081F}
+  :root[data-mau=kem]{color-scheme:light;--bg:#FAECD4;--card:#FFF9EE;--muted:#F6E3BF;--border:#D8BC8A;--fg:#2B0A12;--fg2:#6B4448;--err:#A3122A;
+    --a:#75102A;--a-chu:#fff;--b:#FDC009;--b-chu:#2B0A12;--cuoi:#75102A;--o:#75102A}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  main{max-width:640px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  h1{font-size:22px;margin:0} h2{font-size:18px;margin:0 0 4px} p{margin:0;color:var(--fg2);font-size:15px}
+  section,.box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px}
+  button,a.nut,input,select{font:inherit;color:var(--fg);background:var(--muted);border:1px solid var(--border);border-radius:12px;min-height:44px;padding:8px 14px}
+  button{cursor:pointer} button:disabled{opacity:.35} a.nut{text-decoration:none;font-size:15px;white-space:nowrap}
+  :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  .hang{display:flex;gap:8px;align-items:center} .hang input{flex:1;min-width:0;text-align:center}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+  th{width:44px;text-align:left;color:var(--fg2);font-weight:500;vertical-align:top;padding:8px 0}
+  td{padding:8px 0;border-top:1px solid var(--border)} th{border-top:1px solid var(--border)}
+  td div{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:18px} td b{color:var(--cuoi)}
+  tr:first-child div{font-size:30px;font-weight:700;line-height:1.2}
+  .bo{display:flex;gap:8px;margin:6px 0 14px} .bo span{flex:1;text-align:center;font-size:22px;font-weight:700;padding:8px 0;border-radius:12px;background:var(--a);color:var(--a-chu)}
+  #gan span{background:var(--b);color:var(--b-chu)}
+  .nhan{font-size:15px;font-weight:600;margin-top:12px}
+  #luoi{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin:12px 0}
+  #luoi button{min-height:44px;padding:0;border:0;border-radius:4px;font-size:15px;font-weight:600}
+  #luoi button[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:0}
+  #mau{display:flex;gap:4px} #mau button{width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+  #mau i{width:30px;height:30px;border-radius:50%;border:1px solid var(--fg2)} #mau [aria-pressed=true] i{outline:2px solid var(--fg);outline-offset:3px}
+  #gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+  #gate .box{max-width:380px;width:100%;text-align:center;display:grid;gap:14px;justify-items:center}
+  .khoa #gate{display:flex} .khoa main{display:none} #gateBtn{color-scheme:light} .loi{color:var(--err)}
+</style>
+</head>
+<body class="khoa">
+<div id="gate"><div class="box">
+  <img src="icon.svg" width="64" height="64" alt="" style="border-radius:18px">
+  <h1>Xổ số miền Bắc</h1>
+  <p>Đăng nhập bằng tài khoản Google một lần, sau đó xem được cả khi không có mạng. Email và tên của bạn được ghi lại để chủ app biết ai đang dùng.</p>
+  <div id="gateBtn"></div>
+  <p id="gateMsg" class="loi" role="status"></p>
+  <button id="gateRetry" hidden>Thử lại</button>
+</div></div>
+<main>
+  <header><h1>Xổ số miền Bắc</h1><a class="nut" href="https://www.kqxs.vn/mien-bac" target="_blank" rel="noopener">Xem trực tiếp</a></header>
+  <div class="hang" style="justify-content:space-between"><p id="trangThai" role="status"></p><div id="mau" role="group" aria-label="Màu giao diện">
+    <button data-m="xanh" aria-label="Xanh tím than"><i style="background:conic-gradient(#FD6A6D 0 33%,#B3DEE9 0 66%,#002740 0)"></i></button>
+    <button data-m="den" aria-label="Đen tuyền"><i style="background:conic-gradient(#E1081F 0 33%,#B5DFF5 0 66%,#070201 0)"></i></button>
+    <button data-m="kem" aria-label="Kem, đỏ rượu vang"><i style="background:conic-gradient(#75102A 0 33%,#FDC009 0 66%,#FAECD4 0)"></i></button>
+  </div></div>
+  <section>
+    <h2>Kết quả</h2>
+    <div class="hang"><button id="truoc" aria-label="Kỳ trước">‹</button><input type="date" id="ngay" aria-label="Chọn ngày"><button id="sau" aria-label="Kỳ sau">›</button></div>
+    <table id="bang"></table>
+  </section>
+  <section>
+    <h2 id="tdBo"></h2>
+    <p>Xổ số quay ngẫu nhiên. Bộ số này chỉ để tham khảo, không làm tăng khả năng trúng.</p>
+    <div class="nhan">Về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
+    <div class="nhan">Lâu chưa về nhất</div><div class="bo" id="gan"></div>
+    <p id="thuLai"></p>
+  </section>
+  <section>
+    <h2>Số lần về của từng cặp</h2>
+    <label class="hang"><span>Tính trong</span><select id="khoang"><option value="30">30 kỳ cuối</option><option value="100">100 kỳ cuối</option><option value="0">tất cả các kỳ</option></select></label>
+    <div id="luoi"></div>
+    <p id="chiTiet">Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.</p>
+  </section>
+</main>
+<script src="thongke.js"></script>
+<script>
+const GOOGLE_CLIENT_ID = '496068483901-6vqjrtcr1usct0q08d4fh3fkqdhsgqut.apps.googleusercontent.com';
+const API_URL = location.hostname === 'localhost' ? '/api' : ''; // Web app URL của Apps Script; localhost là để chạy thử
+const GIAI = [['ĐB', 1], ['G1', 1], ['G2', 2], ['G3', 6], ['G4', 4], ['G5', 6], ['G6', 3], ['G7', 4]];
+const $ = id => document.getElementById(id);
+const doc = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const ghi = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ngayVN = s => s.split('-').reverse().join('/');
+let rows = [], loto = [], viTri = 0;
+
+/* ---------- Đăng nhập và lấy dữ liệu ---------- */
+async function goi(d) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) });
+  return r.json();
+}
+function khoa(loi) {
+  document.body.classList.add('khoa');
+  $('gateMsg').textContent = loi || '';
+  $('gateRetry').hidden = !!window.google;
+  if (window.google) return;
+  if (!navigator.onLine) { $('gateMsg').textContent = 'Lần đăng nhập đầu tiên cần có mạng.'; return; }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.onload = () => {
+    $('gateRetry').hidden = true;
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: dangNhap });
+    google.accounts.id.renderButton($('gateBtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'vi' });
+  };
+  s.onerror = () => { s.remove(); $('gateMsg').textContent = 'Không tải được trang đăng nhập Google. Kiểm tra mạng rồi thử lại.'; };
+  document.head.append(s);
+}
+async function dangNhap(resp) { // Google gọi hàm này sau khi người dùng chọn tài khoản
+  $('gateMsg').textContent = 'Đang vào…';
+  try { nhan(await goi({ credential: resp.credential, ua: navigator.userAgent })); }
+  catch (e) { $('gateMsg').textContent = 'Không kết nối được máy chủ. Thử lại sau.'; }
+}
+function nhan(d) {
+  if (d.error === 'denied') { ghi('xs_key', null); ghi('xs_rows', null); return khoa('Tài khoản này chưa được phép dùng app.'); }
+  if (d.error === 'login') { ghi('xs_key', null); return khoa('Cần đăng nhập lại.'); }
+  if (d.error) throw new Error(d.error);
+  ghi('xs_key', d.key); ghi('xs_rows', d.rows);
+  hien(d.rows, 'Đã cập nhật.');
+}
+async function moApp() {
+  const key = doc('xs_key'), cu = doc('xs_rows');
+  if (!key || !cu) return khoa();
+  hien(cu, 'Đang kiểm tra kết quả mới…');
+  try { nhan(await goi({ key })); }
+  catch (e) { hien(cu, 'Không có mạng, đang xem dữ liệu đã lưu.'); }
+}
+
+/* ---------- Hiển thị ---------- */
+function hien(r, tt) {
+  document.body.classList.remove('khoa');
+  rows = r.map(([n, s]) => [n, s.split(' ')]);
+  loto = rows.map(x => x[1].map(s => s.slice(-2)));
+  viTri = rows.length - 1;
+  const cuoi = rows[viTri][0], mai = new Date(cuoi + 'T12:00:00Z');
+  mai.setUTCDate(mai.getUTCDate() + 1);
+  $('trangThai').textContent = `${tt} Kỳ mới nhất: ${ngayVN(cuoi)}.`;
+  $('ngay').min = rows[0][0]; $('ngay').max = cuoi;
+  $('tdBo').textContent = 'Bộ số tham khảo cho ' + ngayVN(mai.toISOString().slice(0, 10));
+  const o = ds => ds.map(c => `<span>${c}</span>`).join('');
+  $('nong').innerHTML = o(chonNong(loto)); $('gan').innerHTML = o(chonGan(loto));
+  const pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
+  $('thuLai').textContent = `Thử lại ${loto.length - 100} kỳ đã qua: nhóm trên về ${pt(thuLai(loto, chonNong))}, nhóm dưới ${pt(thuLai(loto, chonGan))}. Chọn bừa cũng được ${pt(1 - 0.99 ** 27)}.`;
+  veBang(); veLuoi();
+}
+function veBang() {
+  const [n, so] = rows[viTri];
+  $('ngay').value = n; $('truoc').disabled = !viTri; $('sau').disabled = viTri === rows.length - 1;
+  let i = 0;
+  $('bang').innerHTML = GIAI.map(([t, sl]) => `<tr><th scope="row">${t}</th><td><div>${
+    so.slice(i, i += sl).map(s => `<span>${s.slice(0, -2)}<b>${s.slice(-2)}</b></span>`).join('')}</div></td></tr>`).join('');
+}
+const rgb = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim().slice(1).match(/../g).map(x => parseInt(x, 16));
+function veLuoi() {
+  const d = demCap(loto.slice(-$('khoang').value)), v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
+  $('luoi').innerHTML = Object.keys(d).sort().map(c => {
+    const t = (d[c] - lo) / (hi - lo || 1), nen = it.map((x, i) => Math.round(x + (nhieu[i] - x) * t));
+    const [r, g, b] = nen.map(x => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    const chu = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff'; // màu chữ tương phản hơn với nền ô
+    return `<button data-c="${c}" aria-pressed="false" aria-label="${c}: ${d[c]} lần" style="background:rgb(${nen});color:${chu}">${c}</button>`;
+  }).join('');
+}
+function doiMau(m) {
+  document.documentElement.dataset.mau = m;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  document.querySelectorAll('#mau button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  if (rows.length) veLuoi();
+}
+$('mau').onclick = e => { const b = e.target.closest('button'); if (b) { ghi('xs_mau', b.dataset.m); doiMau(b.dataset.m); } };
+$('truoc').onclick = () => { viTri--; veBang(); };
+$('sau').onclick = () => { viTri++; veBang(); };
+$('ngay').onchange = e => {
+  const i = rows.findIndex(r => r[0] === e.target.value);
+  if (i < 0) $('trangThai').textContent = 'Ngày đó không có kết quả.'; else viTri = i;
+  veBang();
+};
+$('khoang').onchange = veLuoi;
+$('luoi').onclick = e => {
+  const c = e.target.dataset.c; if (!c) return;
+  document.querySelectorAll('#luoi button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
+  const g = soKyChuaVe(loto, c);
+  $('chiTiet').textContent = `Cặp ${c}: về ${demCap(loto.slice(-$('khoang').value))[c]} lần trong khoảng đã chọn, ` + (g ? `${g} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
+};
+$('gateRetry').onclick = () => khoa();
+doiMau(doc('xs_mau') || 'xanh');
+moApp();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

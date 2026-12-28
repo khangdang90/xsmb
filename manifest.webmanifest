@@ -1,0 +1,11 @@
+{
+  "name": "Xổ số miền Bắc",
+  "short_name": "XSMB",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#002740",
+  "theme_color": "#002740",
+  "lang": "vi",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
