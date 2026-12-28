@@ -34,6 +34,7 @@
   tr:first-child div{font-size:30px;font-weight:700;line-height:1.2}
   .bo{display:flex;gap:8px;margin:6px 0 14px} .bo span{flex:1;text-align:center;font-size:22px;font-weight:700;padding:8px 0;border-radius:12px;background:var(--a);color:var(--a-chu)}
   #gan span{background:var(--b);color:var(--b-chu)}
+  #tyLe span{background:var(--muted);color:var(--fg)} #tyLe small{display:block;font-size:13px;font-weight:500;color:var(--fg2)}
   .nhan{font-size:15px;font-weight:600;margin-top:12px}
   #luoi{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin:12px 0}
   #luoi button{min-height:44px;padding:0;border:0;border-radius:4px;font-size:15px;font-weight:600}
@@ -43,6 +44,8 @@
   #tim{width:100%;margin:8px 0;font-size:18px}
   #timDS{max-height:380px;overflow-y:auto} #timDS button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
   #timDS span{color:var(--fg2)} #timDS b{color:var(--cuoi)}
+  #dauDuoi{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:4px 0 12px} #dauDuoi button{display:grid;grid-template-columns:auto 1fr;gap:0 8px;width:100%;min-height:44px;padding:5px 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;text-align:left}
+  #dauDuoi span{text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums} #dauDuoi i{grid-column:1/3;height:6px;border-radius:0 4px 4px 0;background:var(--o)} #dauDuoi [aria-pressed=true]{background:var(--muted)}
   #lsDS{max-height:420px;overflow-y:auto;margin-top:12px} #lsDS button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:10px 0}
   #lsDS div{display:flex;justify-content:space-between} #lsDS .so{gap:2px;margin-top:6px;color:var(--fg2);font-variant-numeric:tabular-nums}
   #lsDS .so span{flex:1;text-align:center;padding:3px 0;border-radius:6px} #lsDS .so span:nth-child(6){margin-left:10px}
@@ -84,6 +87,7 @@
     <p>Xổ số quay ngẫu nhiên. Bộ số này chỉ để tham khảo, không làm tăng khả năng trúng.</p>
     <div class="nhan">Lô về nhiều nhất trong 30 kỳ cuối</div><div class="bo" id="nong"></div>
     <div class="nhan">Lô lâu chưa về nhất (lô gan)</div><div class="bo" id="gan"></div>
+    <div class="nhan" id="tdTyLe"></div><div class="bo" id="tyLe"></div>
     <p id="thuLai"></p>
   </section>
   <section>
@@ -99,6 +103,10 @@
     <p id="tomTat" style="margin-top:12px"></p>
     <div id="luoi"></div>
     <p id="chiTiet">Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.</p>
+    <div class="nhan">Theo đầu và đuôi</div>
+    <p id="ddTT"></p>
+    <div id="dauDuoi"></div>
+    <p id="ddCT" role="status"></p>
   </section>
 </main>
 <script src="thongke.js"></script>
@@ -167,11 +175,13 @@ function hien(r, tt) {
   const o = ds => ds.map(c => `<span>${c}</span>`).join('');
   $('nong').innerHTML = o(chonNong(loto)); $('gan').innerHTML = o(chonGan(loto));
   const pt = x => (x * 100).toFixed(1).replace('.', ',') + '%';
-  $('thuLai').textContent = `Thử lại ${loto.length - 100} kỳ đã qua: nhóm trên về ${pt(thuLai(loto, chonNong))}, nhóm dưới ${pt(thuLai(loto, chonGan))}. Chọn bừa cũng được ${pt(1 - 0.99 ** 27)}.`;
+  $('tdTyLe').textContent = `Lô có tỷ lệ về cao nhất (% số kỳ có về, trong ${loto.length} kỳ)`;
+  $('tyLe').innerHTML = chonTyLe(loto).map(c => `<span>${c}<small>${pt(demKy(loto)[c] / loto.length)}</small></span>`).join('');
+  $('thuLai').textContent = `Thử lại ${loto.length - 100} kỳ đã qua: nhóm về nhiều ${pt(thuLai(loto, chonNong))}, lô gan ${pt(thuLai(loto, chonGan))}, nhóm tỷ lệ cao ${pt(thuLai(loto, chonTyLe))}. Chọn bừa cũng được ${pt(1 - 0.99 ** 27)}.`;
   const dangChon = $('khoang').value;
   $('thang').innerHTML = [...new Set(rows.map(x => x[0].slice(0, 7)))].reverse().map(t => `<option value="${t}">tháng ${t.slice(5)}/${t.slice(0, 4)}</option>`).join('');
   $('khoang').value = dangChon; // dữ liệu mới về thì giữ nguyên khoảng đang xem
-  veBang(); veLuoi(); timSo(); veLichSu();
+  veBang(); veLuoi(); veDauDuoi(); timSo(); veLichSu();
 }
 function veBang() {
   const [n, so] = rows[viTri];
@@ -226,6 +236,15 @@ function veLuoi() {
     return `<button data-c="${c}" aria-pressed="false" aria-label="${c}: ${d[c]} lần" style="background:rgb(${nen});color:${chu}">${c}</button>`;
   }).join('');
 }
+function veDauDuoi() { // đầu = chữ số hàng chục, đuôi = chữ số hàng đơn vị của lô
+  const ky = kyDaChon(), d = demCap(ky);
+  const cot = [0, 1].map(v => CAP.slice(0, 10).map(x => CAP.reduce((t, c) => t + (c[v] === x[1] ? d[c] : 0), 0)));
+  const max = Math.max(...cot.flat());
+  $('ddTT').textContent = `Số 68 có đầu 6, đuôi 8. Trong ${ky.length} kỳ, mỗi đầu hoặc đuôi về trung bình ${String(ky.length * 27 / 10).replace('.', ',')} lần.`;
+  $('dauDuoi').innerHTML = cot.map((ds, v) => `<div>${ds.map((n, x) =>
+    `<button data-v="${v}" data-x="${x}" aria-pressed="false"><b>${['Đầu', 'Đuôi'][v]} ${x}</b><span>${n} lần</span><i style="width:${n / max * 100}%"></i></button>`).join('')}</div>`).join('');
+  $('ddCT').textContent = 'Bấm vào một đầu hoặc đuôi để xem từng lô.';
+}
 function doiMau(m) {
   document.documentElement.dataset.mau = m;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
@@ -240,7 +259,13 @@ $('ngay').onchange = e => {
   if (i < 0) $('trangThai').textContent = 'Ngày đó không có kết quả.'; else viTri = i;
   veBang();
 };
-$('khoang').onchange = veLuoi;
+$('khoang').onchange = () => { veLuoi(); veDauDuoi(); };
+$('dauDuoi').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#dauDuoi button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const { v, x } = b.dataset, d = demCap(kyDaChon());
+  $('ddCT').textContent = `${['Đầu', 'Đuôi'][v]} ${x}: ` + CAP.filter(c => c[v] === x).sort((p, q) => d[q] - d[p] || p - q).map(c => `${c} (${d[c]} lần)`).join(', ') + '.';
+};
 $('luoi').onclick = e => {
   const c = e.target.dataset.c; if (!c) return;
   document.querySelectorAll('#luoi button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
