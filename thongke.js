@@ -10,6 +10,12 @@ function soKyChuaVe(loto, c) {
   for (let i = loto.length - 1; i >= 0; i--) if (loto[i].includes(c)) return loto.length - 1 - i;
   return loto.length;
 }
+function ganMax(loto) { // số kỳ liền chưa về lâu nhất của từng cặp, tính cả đợt đang khan
+  const cuoi = Object.fromEntries(CAP.map(c => [c, -1])), g = Object.fromEntries(CAP.map(c => [c, 0]));
+  loto.forEach((ky, i) => { for (const c of ky) { g[c] = Math.max(g[c], i - 1 - cuoi[c]); cuoi[c] = i; } });
+  for (const c of CAP) g[c] = Math.max(g[c], loto.length - 1 - cuoi[c]);
+  return g;
+}
 function chonNong(loto) { // về nhiều nhất trong 30 kỳ cuối
   const d = demCap(loto.slice(-30));
   return [...CAP].sort((a, b) => d[b] - d[a] || a - b).slice(0, 5);
@@ -92,4 +98,13 @@ function soiCau(ds) { // ds: mỗi kỳ là mảng 27 số; phần tử cuối c
   });
   return ra;
 }
-if (typeof module !== 'undefined') module.exports = { demCap, soKyChuaVe, chonNong, chonGan, demKy, chonTyLe, thuLai, lichSu, xacSuat, xacSuatBo, soiCau };
+function soCau(ds) { // số cầu đã đúng từ 5 kỳ liền trở lên, theo cặp lô báo cho kỳ sau; lô và số đảo cùng một số cầu
+  const s = ds.slice(-6).map(so => so.join('')), ve = ds.slice(-6).map(so => new Set(so.map(x => x.slice(-2)))), d = Object.fromEntries(CAP.map(c => [c, 0]));
+  const dung = (a, b) => { for (let i = 0; i < 5; i++) if (!ve[i + 1].has(s[i][a] + s[i][b]) && !ve[i + 1].has(s[i][b] + s[i][a])) return false; return true; };
+  if (s.length === 6) for (let a = 0; a < 107; a++) for (let b = a + 1; b < 107; b++) if (dung(a, b)) {
+    const x = s[5][a], y = s[5][b];
+    d[x + y]++; if (x !== y) d[y + x]++;
+  }
+  return d;
+}
+if (typeof module !== 'undefined') module.exports = { demCap, soKyChuaVe, ganMax, soCau, chonNong, chonGan, demKy, chonTyLe, thuLai, lichSu, xacSuat, xacSuatBo, soiCau };

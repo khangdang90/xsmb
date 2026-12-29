@@ -40,6 +40,9 @@
   #luoi{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin:12px 0}
   #luoi button{min-height:44px;padding:0;border:0;border-radius:4px;font-size:15px;font-weight:600}
   #luoi button[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:0}
+  #luoi button{line-height:1.15} #luoi small{display:block;font-size:10px;letter-spacing:-.4px;font-weight:500;font-variant-numeric:tabular-nums} #luoi *{pointer-events:none} @media(max-width:374px){#luoi small{font-size:8.5px;letter-spacing:-.6px}}
+  .chon{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px} .chon button{padding:8px 4px;font-size:15px} .chon [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+  #lich30{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:8px 0 12px} #lich30 button{min-height:44px;padding:0;border:0;border-radius:4px;font-size:13px;line-height:1.2;color:var(--fg2);font-variant-numeric:tabular-nums} #lich30 b{display:block;font-size:14px} #lich30 .ve{background:var(--a);color:var(--a-chu);font-weight:700} @media(max-width:374px){#lich30{grid-template-columns:repeat(5,minmax(0,1fr))}}
   #mau{display:flex;gap:4px} #mau button{width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
   #mau i{width:30px;height:30px;border-radius:50%;border:1px solid var(--fg2)} #mau [aria-pressed=true] i{outline:2px solid var(--fg);outline-offset:3px}
   #tim,#xsBo{width:100%;margin:8px 0;font-size:18px}
@@ -123,9 +126,12 @@
     <h2>Thống kê lô</h2>
     <label class="hang"><span>Tính trong</span><select id="khoang"><option value="30">30 kỳ cuối</option><option value="100">100 kỳ cuối</option><option value="0">tất cả các kỳ</option><optgroup label="Theo tháng" id="thang"></optgroup></select></label>
     <label class="hang" style="margin-top:8px"><span>Của</span><select id="loc"><option value="27">tất cả 27 giải</option><option value="1">chỉ giải đặc biệt</option></select></label>
+    <div id="kieu" class="chon"><button data-k="lan" aria-pressed="true">Số lần về</button><button data-k="khan" aria-pressed="false">Đang khan</button><button data-k="sat" aria-pressed="false">Sát gan cực đại</button><button data-k="cau" aria-pressed="false">Số cầu</button></div>
+    <div id="xep" class="chon"><button data-k="so" aria-pressed="true">00 → 99</button><button data-k="cao" aria-pressed="false">Cao → thấp</button></div>
     <p id="tomTat" style="margin-top:12px"></p>
     <div id="luoi"></div>
     <p id="chiTiet" role="status"></p>
+    <div id="lich30"></div>
     <div class="nhan">Theo đầu và đuôi</div>
     <div id="dauDuoi" class="dd"></div>
     <p id="ddCT" role="status"></p>
@@ -136,7 +142,7 @@
     <p id="ndTT"></p>
     <div id="ndDS"></div>
   </section>
-  <p id="ban" style="text-align:center">v1.19</p>
+  <p id="ban" style="text-align:center">v1.20</p>
 </main>
 <main id="trangCT">
   <header><h1>Chú thích</h1><button id="dongCT">‹ Quay lại</button></header>
@@ -164,7 +170,9 @@
   </section>
   <section>
     <h2>Thống kê lô</h2>
-    <p>Lô là 2 số cuối của cả 27 giải. Ô càng nổi màu là về càng nhiều. Bấm vào một ô để xem chi tiết.</p>
+    <p>Lô là 2 số cuối của cả 27 giải. Số nhỏ trong ô là giá trị của kiểu đang xem, ô càng nổi màu thì giá trị càng cao. Bấm vào một ô để xem 30 kỳ cuối của lô đó: ngày tô màu là có về, số 2 là về 2 lần. Bấm vào ngày để xem đủ kết quả.</p>
+    <p>Đang khan: số kỳ liền chưa về. Sát gan cực đại: số kỳ đang khan chia cho đợt khan dài nhất từ 08/2007. Hai kiểu này tính trên mọi kỳ, không theo khoảng đã chọn. Khan lâu không làm lô dễ về hơn.</p>
+    <p>Số cầu: số cặp vị trí báo lô đó và đã đúng từ 5 kỳ liền, luôn tính cả 27 giải. Trong 200 kỳ gần đây, mỗi kỳ có trung bình khoảng 58 cầu như vậy.</p>
     <p id="ddTT"></p>
     <p>Bấm vào một đầu hoặc đuôi để xem từng lô.</p>
   </section>
@@ -184,6 +192,7 @@ const doc = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e)
 const ghi = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const ngayVN = s => s.split('-').reverse().join('/');
 let rows = [], loto = [], viTri = 0, cu = []; // cu: các kỳ từ 2025 trở về trước
+let kieu = 'lan', loChon = ''; // kiểu xem của lưới 100 lô, lô đang bấm xem
 let daHien = '', dongTT = '', lanTai = 0; // dữ liệu đang hiện, dòng trạng thái, lúc hỏi máy chủ gần nhất
 const soVN = n => n.toLocaleString('vi-VN');
 
@@ -391,7 +400,7 @@ $('tim').oninput = timSo;
 $('dbThang').onchange = veDacBiet;
 $('dbTruoc').onclick = () => { $('dbThang').selectedIndex++; veDacBiet(); };
 $('dbSau').onclick = () => { $('dbThang').selectedIndex--; veDacBiet(); };
-$('timDS').onclick = $('dbDS').onclick = $('cauLS').onclick = $('lsDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
+$('timDS').onclick = $('lich30').onclick = $('dbDS').onclick = $('cauLS').onclick = $('lsDS').onclick = e => { // bấm vào một ngày để xem đủ kết quả ngày đó
   const b = e.target.closest('button'); if (!b) return;
   viTri = +b.dataset.i; veBang(); $('bang').closest('section').scrollIntoView({ behavior: 'smooth' });
 };
@@ -402,18 +411,34 @@ function kyDaChon() { // các kỳ trong khoảng đang chọn: số kỳ cuối
   return locGiai(k.includes('-') ? loto.filter((_, i) => rows[i][0].startsWith(k)) : loto.slice(-k));
 }
 function veLuoi() {
-  const ky = kyDaChon(), d = demCap(ky), v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
-  const xep = Object.keys(d).sort((a, b) => d[b] - d[a] || a - b), ghep = ds => { // nhiều lô bằng lô cuối danh sách thì ghi thêm, không để hiểu nhầm là chỉ có 5
-    const n = d[ds[4]], con = v.filter(x => x === n).length - ds.filter(c => d[c] === n).length;
-    return ds.map(c => `${c} (${soVN(d[c])} lần)`).join(', ') + (con ? ` và ${con} lô khác cùng ${soVN(n)} lần` : '');
+  const ky = kyDaChon(), het = locGiai(loto), khan = kieu === 'khan' || kieu === 'sat' ? Object.fromEntries(CAP.map(c => [c, soKyChuaVe(het, c)])) : null, max = kieu === 'sat' && ganMax(het);
+  const d = kieu === 'lan' ? demCap(ky) : kieu === 'khan' ? khan : kieu === 'sat' ? Object.fromEntries(CAP.map(c => [c, khan[c] / (max[c] || 1)])) : soCau(rows.slice(-6).map(x => x[1]));
+  const donVi = { lan: c => soVN(d[c]) + ' lần', khan: c => soVN(d[c]) + ' kỳ', sat: c => `${soVN(khan[c])}/${soVN(max[c])} kỳ`, cau: c => d[c] + ' cầu' }[kieu], oNho = c => kieu === 'sat' ? Math.floor(d[c] * 100) + '%' : d[c]; // ô hẹp: không ghi dấu chấm hàng nghìn
+  const v = Object.values(d), lo = Math.min(...v), hi = Math.max(...v), it = rgb('--muted'), nhieu = rgb('--o');
+  const xep = Object.keys(d).filter(c => kieu !== 'cau' || c[0] <= c[1]).sort((a, b) => d[b] - d[a] || a - b), ghep = ds => { // nhiều lô bằng lô cuối danh sách thì ghi thêm, không để hiểu nhầm là chỉ có 5
+    const n = d[ds[4]], con = xep.filter(c => d[c] === n).length - ds.filter(c => d[c] === n).length;
+    return ds.map(c => `${kieu === 'cau' && c[0] !== c[1] ? c + '-' + c[1] + c[0] : c} (${donVi(c)})`).join(', ') + (con ? ` và ${con} ${kieu === 'cau' ? 'cặp' : 'lô'} khác cùng ${kieu === 'sat' ? oNho(ds[4]) : donVi(ds[4])}` : '');
   };
-  $('tomTat').textContent = `${soVN(ky.length)} kỳ. Về nhiều nhất: ${ghep(xep.slice(0, 5))}. Về ít nhất: ${ghep(xep.slice(-5).reverse())}.`;
-  $('chiTiet').textContent = '';
-  $('luoi').innerHTML = Object.keys(d).sort().map(c => {
+  const dau = ghep(xep.slice(0, 5));
+  $('tomTat').textContent = kieu === 'lan' ? `${soVN(ky.length)} kỳ. Về nhiều nhất: ${dau}. Về ít nhất: ${ghep(xep.slice(-5).reverse())}.`
+    : kieu === 'cau' ? `${xep.reduce((t, c) => t + d[c], 0)} cầu đúng từ 5 kỳ liền, cả 27 giải. Nhiều nhất: ${dau}.`
+    : `${soVN(loto.length)} kỳ. ${kieu === 'khan' ? 'Khan lâu nhất' : 'Sát nhất'}: ${dau}.`;
+  $('luoi').innerHTML = [...CAP].sort((a, b) => $('xep').querySelector('[aria-pressed=true]').dataset.k === 'cao' && d[b] - d[a] || a - b).map(c => {
     const t = (d[c] - lo) / (hi - lo || 1), nen = it.map((x, i) => Math.round(x + (nhieu[i] - x) * t));
     const [r, g, b] = nen.map(x => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
     const chu = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff'; // màu chữ tương phản hơn với nền ô
-    return `<button data-c="${c}" aria-pressed="false" aria-label="${c}: ${soVN(d[c])} lần" style="background:rgb(${nen});color:${chu}">${c}</button>`;
+    return `<button data-c="${c}" aria-pressed="${c === loChon}" aria-label="${c}: ${donVi(c)}" style="background:rgb(${nen});color:${chu}">${c}<small>${oNho(c)}</small></button>`;
+  }).join('');
+  veLo();
+}
+function veLo() { // lô đang bấm: số liệu và 30 kỳ cuối
+  $('chiTiet').textContent = $('lich30').innerHTML = '';
+  if (!loChon) return;
+  const het = locGiai(loto), g = soKyChuaVe(het, loChon), dau = Math.max(0, het.length - 30);
+  $('chiTiet').textContent = `Lô ${loChon}: về ${soVN(demCap(kyDaChon())[loChon])} lần trong khoảng đã chọn, ${g ? `${soVN(g)} kỳ chưa về` : 'vừa về kỳ mới nhất'}, khan lâu nhất ${soVN(ganMax(het)[loChon])} kỳ. 30 kỳ cuối:`;
+  $('lich30').innerHTML = het.slice(dau).map((ky, j) => {
+    const n = ky.filter(x => x === loChon).length, ng = ngayVN(rows[dau + j][0]);
+    return `<button data-i="${dau + j}"${n ? ' class="ve"' : ''} aria-label="${ng}: ${n ? `về ${n} lần` : 'không về'}">${ng.slice(0, 5)}${n > 1 ? `<b>${n}</b>` : ''}</button>`;
   }).join('');
 }
 function veDauDuoi() { // đầu = chữ số hàng chục, đuôi = chữ số hàng đơn vị của lô
@@ -464,8 +489,13 @@ $('dauDuoi').onclick = e => {
 $('luoi').onclick = e => {
   const c = e.target.dataset.c; if (!c) return;
   document.querySelectorAll('#luoi button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
-  const g = soKyChuaVe(locGiai(loto), c);
-  $('chiTiet').textContent = `Lô ${c}: về ${soVN(demCap(kyDaChon())[c])} lần trong khoảng đã chọn, ` + (g ? `${soVN(g)} kỳ chưa về.` : 'vừa về kỳ mới nhất.');
+  loChon = c; veLo(); $('lich30').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('kieu').onclick = $('xep').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (b.parentNode === $('kieu')) kieu = b.dataset.k;
+  veLuoi();
 };
 $('moCT').onclick = () => { document.body.classList.add('ct'); scrollTo(0, 0); };
 $('dongCT').onclick = () => { document.body.classList.remove('ct'); $('nguoiDung').scrollIntoView(); };

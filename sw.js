@@ -1,6 +1,6 @@
 // Có mạng thì lấy bản mới, mất mạng hoặc mạng chậm quá 3 giây thì dùng bản đã lưu. Sửa app thì tăng số ở VERSION.
 // Mở app thì tải cả bộ file cùng lúc rồi mới lưu, để index.html và thongke.js luôn cùng một bản.
-const VERSION = 'xsmb-v19';
+const VERSION = 'xsmb-v20';
 const FILES = ['./', './index.html', './thongke.js', './manifest.webmanifest', './icon.svg', './icon-180.png'];
 const CO = new Set(FILES.map(f => new URL(f, location).pathname));
 self.addEventListener('install', e => e.waitUntil(

@@ -80,6 +80,13 @@ if (process.argv[2] === 'serve') {
   assert.deepStrictEqual(T.chonNong(loto), ['04', '97', '08', '19', '32']); assert.deepStrictEqual(T.chonGan(loto), ['12', '30', '28', '72', '89']);
   assert.equal(T.thuLai(loto, T.chonNong), 324 / 1305); assert.equal(T.thuLai(loto, T.chonGan), 311 / 1305); // số từ thong_ke.py
   for (const x of T.lichSu(loto)) { const truoc = loto.slice(0, x.i); assert.deepStrictEqual([x.xs, x.gan], [T.xacSuat(truoc).slice(0, 5).map(y => y.c), T.chonGan(truoc)]); } // cách cộng dồn phải ra như cách tính thẳng
+  // Gan cực đại và số cầu cho 29/12/2026, đã đối chiếu với rongbachkim.net
+  const du = [...doc('lich_su.txt').trim().split(/\r?\n/).map(l => l.slice(11).split(' ')), ...goc.filter(g => g < '2026-12-28').map(g => g.split('|')[1].split(' ')),
+    '37376 68568 88941 47275 28198 81119 14899 55095 68832 52311 4400 6193 9922 2941 3924 6094 4563 6102 0099 0703 740 665 953 79 70 78 96'.split(' ')];
+  const gm = T.ganMax(du.map(k => k.map(s => s.slice(-2)))), sc = T.soCau(du);
+  assert.deepStrictEqual([gm['12'], gm['30'], gm['28']], [25, 29, 30]);
+  assert.deepStrictEqual([sc['07'], sc['70'], sc['14'], sc['04'], sc['99'], sc['12'], sc['00']], [4, 4, 3, 2, 2, 1, 0]);
+  assert.equal(Object.keys(sc).filter(c => c[0] <= c[1]).reduce((t, c) => t + sc[c], 0), 82);
   assert.equal(nd[1][5], 2); // các lần ping và bị chặn ở trên không được cộng số lần mở
   for (const f of [...doc('sw.js').matchAll(/'\.\/([^']+)'/g)]) assert.ok(fs.existsSync(__dirname + '/' + f[1]), f[1]); // thiếu một file thì app không lưu được để xem khi mất mạng
   assert.equal(/>v1\.(\d+)</.exec(doc('index.html'))[1], /xsmb-v(\d+)/.exec(doc('sw.js'))[1]); // số bản ở cuối app phải khớp sw.js
